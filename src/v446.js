@@ -28,7 +28,10 @@ const PETS={
  fumerolle:{r:3,ic:'🐉',col:'#ff6a4a',n:['Fumerolle','Fumerolle Cendrée','Dragon des Braises'],en:['Smokelet','Ashen Smokelet','Ember Dragon'],sp:['bébé dragon','baby dragon'],sk:['Souffle de braises','Ember Breath']},
  grandduc:{r:3,ic:'🦉',col:'#bfe8ff',n:['Grand-Duc des Neiges','Grand-Duc Givré','Grand-Duc Blizzard'],en:['Snow Eagle-Owl','Frosted Eagle-Owl','Blizzard Eagle-Owl'],sp:['chouette des neiges','snowy owl'],sk:['Blizzard','Blizzard'],owl:1},
  /* exclusif : seulement dans la Boutique des Échos du donjon (jamais dans un œuf) */
- echo:{r:3,ic:'🦇',col:'#b48aff',n:['Écho','Écho Nocturne','Seigneur des Échos'],en:['Echo','Night Echo','Lord of Echoes'],sp:['chauve-souris du donjon','dungeon bat'],sk:["Morsure d'écho",'Echo Bite'],ex:1}};
+ echo:{r:3,ic:'🦇',col:'#b48aff',n:['Écho','Écho Nocturne','Seigneur des Échos'],en:['Echo','Night Echo','Lord of Echoes'],sp:['chauve-souris du donjon','dungeon bat'],sk:["Morsure d'écho",'Echo Bite'],ex:1},
+ /* exclusif de Noël (v85) : le grand cadeau du calendrier de l'Avent, ou la Boutique de Noël */
+ renne:{r:3,ic:'🦌',col:'#ff5a5a',n:['Grelot','Grelot Étoilé','Renne des Aurores'],en:['Jingle','Starry Jingle','Aurora Reindeer'],sp:['renne de Noël','Christmas reindeer'],sk:['Hotte de cadeaux','Gift Sack'],ex:1,
+  exs:["Familier exclusif de Noël : le grand cadeau du calendrier de l'Avent, ou la Boutique de Noël.","Christmas exclusive familiar: the Advent calendar's big gift, or the Christmas Shop."]}};
 const KEYS=Object.keys(PETS);
 window.RDEPETS=PETS;
 const pn=(k,st)=>{const P=PETS[k];return T(P.n[st-1],P.en[st-1])};
@@ -46,6 +49,7 @@ window.RDEpetState=PS;
 window.RDEpetGive=function(k){const p=PS();if(!PETS[k])return null;let res;if(!p.own[k]){p.own[k]={l:1,x:0,s:0};res={k,kind:'new'}}else if(p.own[k].s<5){p.own[k].s++;res={k,kind:'star',s:p.own[k].s}}else{p.b+=80;res={k,kind:'ber',b:80}}if(!p.act)p.act=k;save();return res};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function addEgg(r){const p=PS();const e={id:p.nid++,r};p.eggs.push(e);return e}
+window.RDEpetEgg=function(r){const e=addEgg(r);save();return e};
 function roll(w){let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){if((x-=w[i])<0)return i}return 0}
 const incDur=e=>e.w?60e3:RR[e.r].h*60e3;
 const incLeft=s=>s?Math.max(0,s.t0+s.d-now()):0;
@@ -75,7 +79,8 @@ function effNums(k,l,s){const P=powOf(k,l,s),st=stOf(l);
    case 'plumet':return{hit:18*P,mk:st===3?2:1};
    case 'fumerolle':return{hit:6.2*P};
    case 'grandduc':return{hit:4.6*P,en:15,n:st===3?2:1};
-   case 'echo':return{hit:26*P,ls:st===3?60:50,n:st===3?2:1}}
+   case 'echo':return{hit:26*P,ls:st===3?60:50,n:st===3?2:1};
+   case 'renne':return{en:[5,6,8][st-1],sh:2.2*P}}
   return{}}
 function effText(k,l,s){const E=effNums(k,l,s);const A=T("de l'ATQ moyenne de ton équipe","of your team's average ATK");
   switch(k){
@@ -88,6 +93,7 @@ function effText(k,l,s){const E=effNums(k,l,s);const A=T("de l'ATQ moyenne de to
    case 'plumet':return T(`Marque l'ennemi le plus affaibli jusqu'à ${E.mk>1?'ses 2 prochains tours':'son prochain tour'} : il subit +30 % de dégâts et ton équipe le vise plus souvent. Petit coup de bec (${pc(E.hit)}).`,`Marks the weakest enemy until ${E.mk>1?'its next 2 turns':'its next turn'}: it takes +30 % damage and your team targets it more often. Small peck (${pc(E.hit)}).`);
    case 'fumerolle':return T(`Souffle sur tous les ennemis : ${pc(E.hit)} ${A} chacun.`,`Breathes on all enemies: ${pc(E.hit)} ${A} each.`);
    case 'echo':return T(`Fond sur ${E.n>1?'les 2 ennemis les plus affaiblis':"l'ennemi le plus affaibli"} (${pc(E.hit)} ${A}) et rend ${E.ls} % des dégâts en PV à ton héros le plus blessé.`,`Swoops on ${E.n>1?'the 2 weakest enemies':'the weakest enemy'} (${pc(E.hit)} ${A}) and gives ${E.ls} % of the damage back as HP to your most wounded hero.`);
+   case 'renne':return T(`Lâche une hotte de cadeaux sur toute l'équipe : +${E.en} d'énergie et un bouclier de ${pc(E.sh)} des PV max pour chaque héros.`,`Drops a sack of gifts on the whole team: +${E.en} energy and a shield of ${pc(E.sh)} of max HP for each hero.`);
    case 'grandduc':return T(`Givre sur tous les ennemis (${pc(E.hit)} chacun) et ralentit ${E.n>1?'les 2 ennemis les plus chargés':"l'ennemi le plus chargé"} : −${E.en} d'énergie, il joue en dernier au tour suivant.`,`Frost on all enemies (${pc(E.hit)} each) and slows ${E.n>1?'the 2 most charged enemies':'the most charged enemy'}: −${E.en} energy, acts last next turn.`)}
   return''}
 const owlNote=()=>T(" Lien de plumes : avec Corvin dans l'équipe, Corvin gagne +10 % d'ATQ."," Feather bond: with Corvin in the team, Corvin gains +10 % ATK.");
@@ -127,7 +133,7 @@ function petsPage(){const p=PS();const own=Object.keys(p.own);const sel=UI.ptSel
         ${has?`<div class="row ptbtns"><button class="btn p" data-a="ptfeed" data-v="${sel}" ${p.b<1||l>=MAXL?'disabled':''}>${BER} ${T('Nourrir','Feed')}</button><button class="btn" data-a="ptfeedall" data-v="${sel}" ${p.b<1||l>=MAXL?'disabled':''}>${T('Tout donner','Feed all')} (${p.b})</button></div>
           ${act?'':`<button class="btn g ptgo" data-a="ptact" data-v="${sel}">🐾 ${T('Emmener au combat','Take into battle')}</button>`}
           <p class="muted ptpat">${p.pat===today()?T('💕 Déjà câliné aujourd\'hui.','💕 Already cuddled today.'):T('👆 Touche-le pour le caresser : +2 baies une fois par jour.','👆 Tap to pet it: +2 berries once a day.')}</p>`
-        :P.ex?`<p class="muted" style="margin:6px 0 0">🔒 ${T('Familier exclusif : on ne le trouve que dans la Boutique des Échos du Donjon des Échos.','Exclusive familiar: only found in the Echo Shop of the Echo Dungeon.')}</p>`:`<p class="muted" style="margin:6px 0 0">🔒 ${T('Pas encore obtenu : il peut sortir d\'un œuf','Not obtained yet: it can hatch from an egg')} ${rn(P.r).toLowerCase()}.</p>`}
+        :P.ex?`<p class="muted" style="margin:6px 0 0">🔒 ${P.exs?T(P.exs[0],P.exs[1]):T('Familier exclusif : on ne le trouve que dans la Boutique des Échos du Donjon des Échos.','Exclusive familiar: only found in the Echo Shop of the Echo Dungeon.')}</p>`:`<p class="muted" style="margin:6px 0 0">🔒 ${T('Pas encore obtenu : il peut sortir d\'un œuf','Not obtained yet: it can hatch from an egg')} ${rn(P.r).toLowerCase()}.</p>`}
       </div></div>`}
   /* couveuse */
   const nest=(s,i)=>{if(!s)return`<div class="ptnest empty"><div class="ptnimg">🪺</div><small>${T('Libre','Empty')}</small></div>`;
@@ -291,6 +297,8 @@ const EFF={
  echo(P,E){const L=aliveS(1-P.side);if(!L.length)return null;const tg=L.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max).slice(0,E.n);
   return{tg,kind:'hit',ap:()=>{let s=0;const parts=tg.map(t=>{const d=petHit(P,t,E.hit);s+=d;return`${nm(t)} −${fmt(d)}`});const A=aliveS(P.side).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];let hv=0;
    if(A&&s>0){const h0=A.hp;heal(A,s*E.ls/100);hv=Math.max(0,A.hp-h0)}return parts.join(', ')+(hv?` · ${nm(A)} +${fmt(hv)} ${T('PV','HP')}`:'')}}},
+ renne(P,E){const L=aliveS(P.side);if(!L.length)return null;return{tg:L,kind:'heal',ap:()=>{let s=0;for(const u of L){u.en=Math.min(100,(u.en||0)+E.en);const v=Math.round(u.max*E.sh/100);u.sh=(u.sh||0)+v;s+=v;float(u,'🎁','heal')}
+  return T(`toute l'équipe ⚡ +${E.en} · 🛡 ${fmt(s)}`,`whole team ⚡ +${E.en} · 🛡 ${fmt(s)}`)}}},
  grandduc(P,E){const L=aliveS(1-P.side);if(!L.length)return null;const sl=L.slice().sort((a,b)=>(b.en||0)-(a.en||0)).slice(0,E.n);
   return{tg:L,kind:'hit',ap:()=>{let s=0;for(const t of L)s+=petHit(P,t,E.hit);
    for(const t of sl){if(t.hp<=0)continue;t.en=Math.max(0,(t.en||0)-E.en);if(!t.ptSlow){t.ptSpd=t.spd;t.spd=Math.round(t.spd*.3)}t.ptSlow=B.round+1;float(t,'❄️','info')}

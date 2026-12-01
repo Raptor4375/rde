@@ -264,6 +264,41 @@ echo(st){let b='';const fur=['#7f62d0','#5e40b0','#3e2680'][st-1],sh=['#5e44a8',
  b+=PA.blush(39,64,.75)+PA.blush(81,64,.75);
  if(st>=2)b+=PA.spk(104,24,4,'#e0d0ff')+PA.spk(14,92,3,'#e0d0ff');
  if(st===3)b+=PA.spk(18,26,5,'#fff')+PA.spk(102,96,4,'#ffe8a0');
+ return PA.g(st,b)},
+/* 🦌 Grelot, renne de Noël (exclusif, v85) */
+renne(st){let b='';const fur=['#c0844e','#ad7040','#9a5e32'][st-1],sh=['#93603a','#7e4c2a','#6a3e20'][st-1],bel='#f8e8cf',ant=st===3?'#ffe08a':'#dcb88c',nose='#4a2c1c';
+ if(st===3)b+=PA.aura('ren','#7affd0')+`<path d="M4 44Q30 18 60 30T116 20" fill="none" stroke="#7affd0" stroke-width="6" opacity=".35" stroke-linecap="round"/><path d="M4 58Q34 36 62 46T116 36" fill="none" stroke="#c08aff" stroke-width="4.5" opacity=".3" stroke-linecap="round"/>`;
+ /* bois (derrière la tête), plus grands à chaque stade */
+ const L=[.5,.78,1][st-1],y0=36;
+ const ap=`M49 ${y0}Q${49-3*L} ${y0-14*L} ${49-13*L} ${y0-24*L}M${48-3*L} ${y0-9*L}Q${44-9*L} ${y0-8*L} ${42-15*L} ${y0-13*L}`+(st>=2?`M${46-8*L} ${y0-17*L}Q${46-6*L} ${y0-26*L} ${47-9*L} ${y0-31*L}`:'')+(st===3?`M${40-12*L} ${y0-21*L}Q${32-12*L} ${y0-20*L} ${28-12*L} ${y0-25*L}`:'');
+ const ant1=sx=>`<g transform="translate(60 0) scale(${sx} 1) translate(-60 0)"><path d="${ap}" fill="none" stroke="${PO}" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round"/><path d="${ap}" fill="none" stroke="${ant}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+ b+=ant1(1)+ant1(-1);
+ if(st===3)b+=PA.spk(60-13*L-13,y0-24*L-3,4,'#fff6c0')+PA.spk(60+13*L+13,y0-24*L-3,4,'#fff6c0');
+ b+=PA.shadow(30);
+ /* sabots */
+ b+=[[49,104],[71,104]].map(([x,y])=>`<ellipse cx="${x}" cy="${y-2}" rx="7.5" ry="6" fill="${sh}" ${S2}/><path d="M${x-6} ${y+1}Q${x} ${y+5} ${x+6} ${y+1}L${x+6} ${y+3}Q${x} ${y+7} ${x-6} ${y+3}Z" fill="#3a2418" stroke="${PO}" stroke-width="1.4"/>`).join('');
+ /* petite queue blanche */
+ b+=`<ellipse cx="81" cy="96" rx="6" ry="5" fill="#fff8ee" ${S2}/>`;
+ /* corps */
+ b+=`<ellipse cx="60" cy="86" rx="21" ry="18" fill="${fur}" ${S3}/><ellipse cx="60" cy="91" rx="12.5" ry="10.5" fill="${bel}"/>`;
+ b+=`<path d="M50 88q-2 3 0 6M70 88q2 3 0 6" stroke="${sh}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/>`;
+ /* écharpe rouge (et grelot dès le stade 2) */
+ b+=`<path d="M72 74L79 92L71 93L66 78Z" fill="#e8343c" ${S2}/><path d="M73 86l5 -1M71 90l6 -1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+ b+=`<path d="M38 70Q60 81 82 70L82 76Q60 88 38 76Z" fill="#e8343c" ${S2}/><path d="M46 74.5l2 4.5M56 77l1 5M66 76.6l-1 5M75 73.6l-2 4.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+ if(st>=2)b+=`<circle cx="60" cy="85" r="5.4" fill="#ffd84a" ${S2}/><path d="M55.4 85.4h9.2" stroke="${PO}" stroke-width="1.2"/><circle cx="60" cy="88" r="1.3" fill="${PO}"/><circle cx="58.2" cy="83" r="1.4" fill="#fff" opacity=".85"/>`;
+ /* oreilles */
+ b+=`<path d="M37 47Q22 39 16 45Q22 55 38 53Z" fill="${fur}" ${S3}/><path d="M34 47.6Q25 44 21.4 46.4Q26 51.4 35 51Z" fill="#f4b49c"/>`;
+ b+=`<path d="M83 47Q98 39 104 45Q98 55 82 53Z" fill="${fur}" ${S3}/><path d="M86 47.6Q95 44 98.6 46.4Q94 51.4 85 51Z" fill="#f4b49c"/>`;
+ /* tête */
+ b+=`<ellipse cx="60" cy="54" rx="25" ry="22" fill="${fur}" ${S3}/><path d="M53 34Q56 26 60 32Q64 26 67 34" fill="${sh}" ${S2}/>`;
+ b+=`<ellipse cx="60" cy="65" rx="13.5" ry="9.6" fill="${bel}" ${S2}/>`;
+ /* le museau */
+ b+=`<ellipse cx="60" cy="59.5" rx="6.4" ry="4.8" fill="${nose}" ${S2}/><ellipse cx="57.8" cy="58" rx="2.1" ry="1.3" fill="#fff" opacity=".85"/>`;
+ b+=PA.eye(48.5,50,6.6)+PA.eye(71.5,50,6.6);
+ b+=`<path d="M55 68.4Q60 72.4 65 68.4" fill="none" stroke="${PO}" stroke-width="2.1" stroke-linecap="round"/>`;
+ b+=PA.blush(39,60,.72)+PA.blush(81,60,.72);
+ if(st>=2)b+=PA.spk(104,90,3.6,'#fff')+PA.spk(14,82,3,'#fff');
+ if(st===3)b+=PA.spk(18,24,4.6,'#fff')+PA.spk(100,104,3.4,'#ffe8a0');
  return PA.g(st,b)}
 };
 
