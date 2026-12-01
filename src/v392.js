@@ -109,6 +109,21 @@ const EXT={
   cres:(x,y,r,rot,c,op)=>`<path transform="translate(${R1(x)} ${R1(y)}) rotate(${rot})" d="M0 ${-r}A${r} ${r} 0 1 0 0 ${r}A${R1(r*.78)} ${R1(r*.78)} 0 1 1 0 ${-r}Z" fill="${c}" opacity="${op==null?1:op}"/>`,
   belt:(pts,c,op)=>`<path d="M${pts.map(p=>p.join(' ')).join('L')}" stroke="${c}" stroke-width=".7" fill="none" opacity="${R1(op*.6)}" stroke-dasharray="2 2.2"/>`+pts.map(([x,y],k)=>sp4(x,y,k%2?1.6:2.2,'#FFE8B0',op)).join(''),
   hem:u=>[[34,229,5.2,-200],[50,232,4,-185],[110,232,4,-175],[126,229,5.2,-160],[66,234,3,-190],[94,234,3,-170]].slice(0,4+Math.min(2,u)).map(([x,y,r,rot])=>EXT.cres(x,y,r,rot,'#FFD884',.95)).join('')+`<ellipse cx="80" cy="231" rx="${58+u*4}" ry="6" fill="#C890FF" opacity=".16"/>`};
+/* Noël pour « Séraphine, Ange de Noël » (événement Noël au Royaume 2026) */
+const XST={
+  star:(cx,cy,r,u,anim)=>{const ray=(dx,dy,L,w,c)=>`<path d="M${R1(cx-dy*w)} ${R1(cy+dx*w)}L${R1(cx+dx*L)} ${R1(cy+dy*L)}L${R1(cx+dy*w)} ${R1(cy-dx*w)}Z" fill="${c}"/>`;
+    let g='';for(const [dx,dy,k] of [[0,-1,1.5],[1,0,1.5],[0,1,2.5+u*.2],[-1,0,1.5]])g+=ray(dx,dy,r*k,r*.2,'#FFF4C8');
+    for(const [dx,dy] of [[.71,.71],[.71,-.71],[-.71,.71],[-.71,-.71]])g+=ray(dx,dy,r*.95,r*.13,'#FFD87A');
+    g+=`<circle cx="${cx}" cy="${cy}" r="${R1(r*.34)}" fill="#FFFFFF"/>`;
+    return`<circle cx="${cx}" cy="${cy}" r="${R1(r*2.6)}" fill="#FFE9A8" opacity=".14"/><circle cx="${cx}" cy="${cy}" r="${R1(r*1.6)}" fill="#FFF6DC" opacity=".24"/>`+(anim?`<g>${g}<animate attributeName="opacity" values="1;.72;1" dur="2.4s" repeatCount="indefinite"/></g>`:g)},
+  holly:(x,y,k,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="M0 0C-3 -2 -6 -1 -9 -3C-8 -1 -10 1 -9 3C-6 2 -3 3 0 0Z" fill="#1F8A4C" stroke="#0A3A1E" stroke-width=".6"/><path d="M0 0C3 -2 6 -1 9 -3C8 -1 10 1 9 3C6 2 3 3 0 0Z" fill="#2EA85E" stroke="#0A3A1E" stroke-width=".6"/><circle cx="-1.2" cy="-1.6" r="1.5" fill="#E0283C"/><circle cx="1.3" cy="-1.3" r="1.5" fill="#E0283C"/><circle cx=".1" cy=".6" r="1.5" fill="#C8102E"/><circle cx="-1.6" cy="-2" r=".45" fill="#FFFFFF" opacity=".8"/></g>`,
+  gift:(x,y,w,h,c,r)=>`<g transform="translate(${x} ${y})"><rect x="${R1(-w/2)}" y="${-h}" width="${w}" height="${h}" rx=".8" fill="${c}" stroke="#2A1430" stroke-width=".7"/><rect x="${R1(-w*.1)}" y="${-h}" width="${R1(w*.2)}" height="${h}" fill="${r}"/><rect x="${R1(-w/2)}" y="${R1(-h*.62)}" width="${w}" height="${R1(h*.16)}" fill="${r}"/><path d="M0 ${-h}q${R1(-w*.4)} ${R1(-w*.45)} ${R1(-w*.55)} ${R1(-w*.08)}q${R1(w*.15)} ${R1(w*.2)} ${R1(w*.55)} ${R1(w*.08)}q${R1(w*.4)} ${R1(-w*.45)} ${R1(w*.55)} ${R1(-w*.08)}q${R1(-w*.15)} ${R1(w*.2)} ${R1(-w*.55)} ${R1(w*.08)}" fill="${r}" stroke="#2A1430" stroke-width=".5"/></g>`,
+  hem:u=>{const G=[[36,233,13,10,'#D8283C','#FFD45A'],[124,234,12,9,'#1F8A4C','#FF4A5A'],[50,237,9,7,'#2A5AB8','#FFFFFF'],[110,237,10,7,'#E8B83A','#D8283C'],[24,237,8,6,'#8A2A9A','#FFD45A'],[137,237,8,6,'#D8283C','#FFFFFF']].slice(0,3+Math.min(3,u));
+    return`<ellipse cx="80" cy="235" rx="${62+u*4}" ry="7" fill="#FFFFFF" opacity=".5"/><ellipse cx="80" cy="234" rx="${48+u*3}" ry="4" fill="#FFFFFF" opacity=".55"/>`+G.map(g=>XST.gift(...g)).join('')},
+  wreath:(cx,cy,rx,ry)=>{let s='';const n=12;for(let i=0;i<n;i++){const a=i/n*6.283,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry,t=Math.atan2(Math.cos(a)*ry,-Math.sin(a)*rx)*180/Math.PI;
+    s+=`<ellipse cx="${R1(x)}" cy="${R1(y)}" rx="2.4" ry="1.1" transform="rotate(${R1(t+(i%2?28:-28))} ${R1(x)} ${R1(y)})" fill="${i%2?'#1F8A4C':'#2EA85E'}" stroke="#0A3A1E" stroke-width=".35"/>`;if(i%3===0)s+=`<circle cx="${R1(x)}" cy="${R1(y-.3)}" r=".95" fill="#E0283C"/>`}return s},
+  lights:(pts,op)=>{const C=['#FF3A4A','#FFD84A','#58E4D3','#FF8AD8','#7AFF8A'];let s='',k=0;for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1],mx=(x1+x2)/2,my=Math.max(y1,y2)+6;
+      s+=`<path d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#1A3A24" stroke-width=".8" opacity="${op}"/>`;for(let j=1;j<5;j++){const t=j/5,x=(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,y=(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2;s+=`<circle cx="${R1(x)}" cy="${R1(y+1)}" r="1.7" fill="${C[(k++)%C.length]}" opacity="${op}"/>`}}return s}};
 /* ================= LE CATALOGUE ================= */
 /* fx : p (portrait, devant), pb (portrait, derrière le héros), b (corps, devant), bb (corps, tout derrière), ba (corps, après le décor) */
 const DEF=[
@@ -259,6 +274,16 @@ const DEF=[
     p:u=>place([[90,34,1.6],[8,58,1.3],[91,72,1.4],[12,86,1.1]],SH.star,['#FFE8B0','#E8D8FF'])+(u>=2?EXT.cres(88,12,4,-30,'#FFE8B0',.9):''),
     bb:u=>EXT.sun(34,38,15+u*1.4,u,1)+EXT.belt([[112,22],[124,30],[136,38]],'#FFE8B0',.85)+(u>=1?EXT.belt([[16,96],[24,118],[14,140]],'#E8D8FF',.6):''),
     b:u=>drift(6+u*2,SH.star,{x0:10,x1:150,y:-14,dy:262,d0:7,d1:11,sw:10,c:['#FFE8B0','#E8D8FF','#FFF6DC'],r:[2.2,1.6,2.8],op:.9})+EXT.hem(u)}}
+,
+/* --- Événement « Noël au Royaume » 2026 : Village de Noël (exclusivité) --- */
+{k:'se_noel',hero:64,rar:'l',ex:1,season:'xm26',how:"Événement de Noël 2026 : Village de Noël",n:"Séraphine, Ange de Noël",d:"Chaque nuit de Noël, Séraphine quitte les cieux avec une étoile entre les mains. Ses six ailes se couvrent de neige, ses rubans prennent la couleur du houx, et partout où elle passe, les fenêtres s'allument une à une.",
+  map:[w(318,352,{h:353,k:.3,sm:1.05}),w(250,300,{h:212,k:.2,sm:.55},{smin:.12})],
+  gr:{bg:['#FFFDF0','#FFE9A8','#3E8A6A','#123A3A','#050F14'],gl:['#FFFFFF','#FFF6DC','#FFD27A'],pk:['#FF8A94','#E0283C','#8A0E22'],gm:['#E0FFE8','#2EB86A','#0E5A32'],rb:['#FFFFFF','#F6F9FF','#C8D6EA'],bb:['#FFF6DC','#2E7A5E','#050F14']},
+  forms:['Ange de Noël','Étoile des Neiges','Lumière du Réveillon','Gloire de Noël'],
+  fx:{pb:u=>XST.star(16,16,5.6+u*.5,u,0)+[[86,12,1.5],[78,28,1],[10,42,1.1],[92,40,1]].map(([x,y,r])=>sp4(x,y,r,'#FFF4C8',.9)).join(''),
+    p:u=>XST.wreath(50,18,12,3)+XST.holly(35.4,45.6,.6,-24)+place([[8,64,2.6],[93,58,2.4],[90,88,2],[9,90,2.2]],SH.flake,['#FFFFFF','#E8F4FF']),
+    bb:u=>XST.star(80,18,10+u,u,1)+`<path d="M80 26L30 244H130Z" fill="#FFF4C8" opacity="${R1(.07+u*.02)}"/>`+XST.lights([[6,70],[44,58],[80,64],[116,58],[154,70]],.9),
+    b:u=>HGs(XST.wreath(50,18,12,3)+XST.holly(35.4,45.6,.6,-24))+drift(7+u*2,SH.flake,{x0:8,x1:152,y:-16,dy:262,d0:6,d1:10,sw:12,c:['#FFFFFF','#E8F4FF','#DFF2FF'],r:[3.4,2.6,4.2],op:.92})+drift(3+u,SH.star,{x0:14,x1:146,y:-12,dy:258,d0:8,d1:12,sw:8,c:['#FFE9A8','#FFF4C8'],r:[2,1.6],op:.9,seed:.4})+XST.hem(u)}}
 ];
 /* ---------- enregistrement ---------- */
 const SK2={},VK={},SKL=[];let vid=401;
@@ -317,13 +342,13 @@ const BIMG={};const bImg=(k,u)=>{const kk=SKINS[k].vid+'_'+u;return BIMG[kk]||(B
 const sImg=(k,u)=>{const kk=SKINS[k].vid+'_'+u;return IMGC[kk]||(IMGC[kk]=svgToImg(portraitU(vHero(k),u)))};
 const own=k=>skOwned(k),price=k=>SKR[SKINS[k].rar].p;
 const rTag=r=>`<span class="skrt r-${r}">${SKR[r].t}</span>`;
-const exTag=`<span class="skrt r-x">EXCLUSIVE · PASS</span>`;
+const exTag=`<span class="skrt r-x">EXCLUSIVE · PASS</span>`,exTagX=`<span class="skrt r-x">EXCLUSIVE · NOËL</span>`;const exT=s=>s&&s.season==='xm26'?exTagX:exTag;
 const fU=hid=>{const o=S.heroes&&S.heroes[hid];return o&&HEROES[hid].r>=4?Math.min(3,o.u||0):0};
 function shopList(){const L=SKL.filter(k=>{const s=SKINS[k];if(s.ex)return false;if(UI.skr&&UI.skr!=='all'&&s.rar!==UI.skr)return false;if(UI.skmine&&!S.heroes[s.hero])return false;return true});
   return L.sort((a,b)=>RORD.indexOf(SKINS[a].rar)-RORD.indexOf(SKINS[b].rar)||SKINS[a].hero-SKINS[b].hero)}
 function skCard(k){const s=SKINS[k],o=own(k),on=skEq(s.hero)===k,u=fU(s.hero),h=HEROES[s.hero];
-  return`<button class="skc r-${s.rar} ${o?'own':''} ${on?'on':''}" data-a="skview" data-v="${k}"><span class="skca">${sImg(k,u)}</span><span class="skcb">${s.ex?exTag:rTag(s.rar)}<b>${esc(s.n)}</b><small>${esc(h.n)}</small>
-    <em class="skbn">${SKR[s.rar].b?'⚡ '+bonTxt(s.rar):'✨ Juste pour le style'}</em>${on?'<span class="skst on">✓ Portée</span>':o?'<span class="skst">✓ Possédée</span>':s.ex?`<span class="skst">🎟️ Pass Pro</span>`:`<span class="skpr">${GEM}${price(k).toLocaleString('fr-FR')}</span>`}</span></button>`}
+  return`<button class="skc r-${s.rar} ${o?'own':''} ${on?'on':''}" data-a="skview" data-v="${k}"><span class="skca">${sImg(k,u)}</span><span class="skcb">${s.ex?exT(s):rTag(s.rar)}<b>${esc(s.n)}</b><small>${esc(h.n)}</small>
+    <em class="skbn">${SKR[s.rar].b?'⚡ '+bonTxt(s.rar):'✨ Juste pour le style'}</em>${on?'<span class="skst on">✓ Portée</span>':o?'<span class="skst">✓ Possédée</span>':s.ex?`<span class="skst">${s.season==='xm26'?'🎄 Noël':'🎟️ Pass Pro'}</span>`:`<span class="skpr">${GEM}${price(k).toLocaleString('fr-FR')}</span>`}</span></button>`}
 function shopPage(){const r=UI.skr||'all';if(!S.skShopSeen){S.skShopSeen=1;try{save()}catch(e){}}
   const chips=[['all','Toutes'],['l','★ Légendaires'],['e','Épiques'],['r','Rares'],['c','Communes']].map(([k,n])=>`<button class="skchip ${r===k?'on':''} ${k!=='all'?'r-'+k:''}" data-a="skflt" data-v="${k}">${n}</button>`).join('')
     +`<button class="skchip ${UI.skmine?'on':''}" data-a="skmine">${UI.skmine?'☑':'☐'} Mes héros</button>`;
@@ -338,18 +363,18 @@ function allPage(){const all=Object.keys(SKINS);const n=all.filter(own).length;
   const by=r=>all.filter(k=>!SKINS[k].ex&&SKINS[k].rar===r).sort((a,b)=>SKINS[a].hero-SKINS[b].hero);
   const test=SKTEST()||window.RDE_SKTEST?`<div class="card" style="border-style:dashed"><div class="h3" style="margin:0 0 4px">🧪 Mode test</div><p class="muted" style="font-size:12.5px;margin:0 0 8px">Uniquement dans la version de test : donne toutes les apparences de la boutique pour les essayer.</p><div class="row" style="gap:6px"><button class="btn p sm" data-a="skall">Tout débloquer</button><button class="btn sm" data-a="sknone">Tout retirer</button></div></div>`:'';
   return`<div class="stack"><div><div class="h">📖 Catalogue des apparences</div><p class="sub">Toutes les apparences du jeu, rangées par rareté : ${n} / ${all.length} dans ton dressing.</p></div>${test}
-   ${sec('l','★ Légendaires',by('l'))}${sec('e','Épiques',by('e'))}${sec('r','Rares',by('r'))}${sec('c','Communes',by('c'))}${sec('x','🎟️ Exclusivités du Pass',all.filter(k=>SKINS[k].ex))}</div>`}
+   ${sec('l','★ Légendaires',by('l'))}${sec('e','Épiques',by('e'))}${sec('r','Rares',by('r'))}${sec('c','Communes',by('c'))}${sec('x','🎟️ Exclusivités du Pass et des événements',all.filter(k=>SKINS[k].ex))}</div>`}
 /* la fiche d'une apparence */
 function skView(k){const s=SKINS[k];if(!s)return;UI.skvk=k;const h=HEROES[s.hero],hid=s.hero,o=own(k),on=skEq(hid)===k,has=!!S.heroes[hid],u=fU(hid),p=price(k),R=SKR[s.rar];
   let act;
   if(o)act=has?(on?`<button class="btn" data-a="skwear2" data-v="${hid}" data-k="">Remettre l'original</button><span class="tag" style="--rc:#7ad07a">✓ PORTÉE</span>`:`<button class="btn p" data-a="skwear2" data-v="${hid}" data-k="${k}">👗 Porter</button>`):`<div class="muted">🔒 Il te faut ${esc(h.n)} pour la porter.</div>`;
-  else if(s.ex)act=`<div class="muted">🎟️ ${esc(s.how||'Exclusivité du Pass')}</div><div class="muted" style="font-size:12px">Les exclusivités ne sont jamais vendues en boutique.</div>`;
+  else if(s.ex)act=s.season==='xm26'?`<div class="muted">🎄 ${esc(s.how)}</div><div class="muted" style="font-size:12px">À gagner en attaquant Krampus 20 fois, ou au Marché de Noël (Fête foraine → Noël).</div>`:`<div class="muted">🎟️ ${esc(s.how||'Exclusivité du Pass')}</div><div class="muted" style="font-size:12px">Les exclusivités ne sont jamais vendues en boutique.</div>`;
   else if(!has)act=`<button class="btn" disabled>${GEM}${p.toLocaleString('fr-FR')}</button><div class="muted" style="font-size:12.5px">🔒 Recrute d'abord ${esc(h.n)} pour acheter son apparence.</div>`;
   else if((S.gems||0)<p)act=`<button class="btn" disabled>${GEM}${p.toLocaleString('fr-FR')}</button><div class="muted" style="font-size:12.5px">Il te manque ${(p-(S.gems||0)).toLocaleString('fr-FR')} gemmes.</div>`;
   else if(UI.skcf===k)act=`<button class="btn p skbuy" data-a="skbuy" data-v="${k}">Confirmer l'achat · ${GEM}${p.toLocaleString('fr-FR')}</button><button class="btn sm" data-a="skview" data-v="${k}">Annuler</button>`;
   else act=`<button class="btn p skbuy" data-a="skbuy" data-v="${k}">Acheter · ${GEM}${p.toLocaleString('fr-FR')}</button>`;
   const back=UI.skback?`<button class="btn sm skback" data-a="hero" data-v="${UI.skback}">← ${esc(HEROES[UI.skback].n)}</button>`:'';
-  modal(`<button class="x" data-a="close" aria-label="Fermer">×</button>${back}<div class="skpv r-${s.rar}"><div class="skpvf">${heroBody(vHero(k),u)}</div><div class="skpvi">${s.ex?exTag:rTag(s.rar)}<div class="h" style="margin:6px 0 2px">${esc(s.n)}</div><div class="muted" style="font-size:13px">${esc(h.n)}</div>
+  modal(`<button class="x" data-a="close" aria-label="Fermer">×</button>${back}<div class="skpv r-${s.rar}"><div class="skpvf">${heroBody(vHero(k),u)}</div><div class="skpvi">${s.ex?exT(s):rTag(s.rar)}<div class="h" style="margin:6px 0 2px">${esc(s.n)}</div><div class="muted" style="font-size:13px">${esc(h.n)}</div>
     <p style="font-size:13px;margin:8px 0">${esc(s.d||'')}</p><div class="skpvb ${R.b?'':'none'}">${R.b?'⚡ <b>Bonus quand elle est portée :</b> '+bonTxt(s.rar):'✨ Une apparence pour le style : elle ne change pas les stats.'}</div>
     <div class="dsforms skpvforms">${[0,1,2,3].map(x=>`<div class="${x===u?'on':''}"><span>${sImg(k,x)}</span><small>${x?'Ultra '+['','I','II','III'][x]:'Base'}</small></div>`).join('')}</div>
     <div class="skact">${act}</div></div></div>`)}
@@ -359,7 +384,7 @@ function skBuy(k){const s=SKINS[k];if(!s||s.ex||own(k))return;const p=price(k);i
 /* le dressing : tes apparences (dessins fixes : l'animation est dans la fiche) */
 function wardrobe2(){const mine=(S.skins||[]).filter(k=>SKINS[k]).sort((a,b)=>RORD.indexOf(SKINS[a].rar)-RORD.indexOf(SKINS[b].rar)||SKINS[a].hero-SKINS[b].hero);
   const skins=mine.length?`<div class="skwl">${mine.map(k=>{const s=SKINS[k],hid=s.hero,on=skEq(hid)===k,u=fU(hid),has=!!S.heroes[hid];
-    return`<div class="dskin skw r-${s.rar} ${on?'on':''}"><button class="dsfig" data-a="skview" data-v="${k}" aria-label="${esc(s.n)}">${bImg(k,u)}</button><div class="dsinfo">${s.ex?exTag:rTag(s.rar)}<div class="h3" style="margin:4px 0 2px">${esc(s.n)}</div><div class="muted" style="font-size:12.5px"><span>${esc(HEROES[hid].n)}</span> · <span>${u?'forme Ultra '+['','I','II','III'][u]:'forme de base'}</span></div>
+    return`<div class="dskin skw r-${s.rar} ${on?'on':''}"><button class="dsfig" data-a="skview" data-v="${k}" aria-label="${esc(s.n)}">${bImg(k,u)}</button><div class="dsinfo">${s.ex?exT(s):rTag(s.rar)}<div class="h3" style="margin:4px 0 2px">${esc(s.n)}</div><div class="muted" style="font-size:12.5px"><span>${esc(HEROES[hid].n)}</span> · <span>${u?'forme Ultra '+['','I','II','III'][u]:'forme de base'}</span></div>
       <div class="skbn" style="margin:5px 0 7px">${SKR[s.rar].b?'⚡ '+bonTxt(s.rar):'✨ Juste pour le style'}</div>
       ${has?`<div class="row" style="gap:6px">${on?`<button class="btn sm" data-a="skwear" data-v="${hid}" data-k="">Remettre l'original</button><span class="tag" style="--rc:#7ad07a">✓ PORTÉE</span>`:`<button class="btn p sm" data-a="skwear" data-v="${hid}" data-k="${k}">👗 Porter</button>`}</div>`:`<div class="muted" style="font-size:12px">🔒 Il te faut ${esc(HEROES[hid].n)} pour la porter.</div>`}</div></div>`}).join('')}</div>`
     :`<div class="card"><p class="muted" style="margin:0 0 8px">Tu n'as pas encore d'apparence. La boutique en a pour tous les légendaires et les mythiques, et le Pass Pro a ses exclusivités.</p><button class="btn p sm" data-a="dv" data-v="shop">🛍️ Voir la boutique</button></div>`;
@@ -375,7 +400,7 @@ dressPage=function(){const dv=UI.dv||'dress';const T=[['dress','👗 Dressing'],
 /* la fiche du héros : toutes ses apparences, avec leur rareté et leur bonus */
 {const hm=heroModal;heroModal=function(id){const r=hm.apply(this,arguments);try{if(!skinOn())return r;id=+id;const L=Object.keys(SKINS).filter(k=>SKINS[k].hero===id);if(!L.length)return r;const m=document.querySelector('#ovl .modal');if(!m)return r;
   L.sort((a,b)=>(own(b)-own(a))||RORD.indexOf(SKINS[a].rar)-RORD.indexOf(SKINS[b].rar));
-  const items=L.map(k=>{const s=SKINS[k],o=own(k),on=skEq(id)===k;return`<div class="skrow"><button class="skp" data-a="skview2" data-v="${k}" data-h="${id}">${sImg(k,Math.max(1,fU(id)))}</button><div style="flex:1;min-width:0">${s.ex?exTag:rTag(s.rar)}<b>${esc(s.n)}</b><small><span>${o?(on?'✓ Portée':'Dans ton dressing'):s.ex?'🔒 '+esc(s.how||''):GEM+price(k).toLocaleString('fr-FR')+' · <span>Boutique du Dressing</span>'}</span>${SKR[s.rar].b?`<span class="skbn"> · ⚡ ${bonTxt(s.rar)}</span>`:''}</small></div>${o?(on?`<button class="btn sm" data-a="skwear" data-v="${id}" data-k="">Original</button>`:`<button class="btn p sm" data-a="skwear" data-v="${id}" data-k="${k}">Porter</button>`):`<button class="btn sm" data-a="skview2" data-v="${k}" data-h="${id}">Voir</button>`}</div>`}).join('');
+  const items=L.map(k=>{const s=SKINS[k],o=own(k),on=skEq(id)===k;return`<div class="skrow"><button class="skp" data-a="skview2" data-v="${k}" data-h="${id}">${sImg(k,Math.max(1,fU(id)))}</button><div style="flex:1;min-width:0">${s.ex?exT(s):rTag(s.rar)}<b>${esc(s.n)}</b><small><span>${o?(on?'✓ Portée':'Dans ton dressing'):s.ex?'🔒 '+esc(s.how||''):GEM+price(k).toLocaleString('fr-FR')+' · <span>Boutique du Dressing</span>'}</span>${SKR[s.rar].b?`<span class="skbn"> · ⚡ ${bonTxt(s.rar)}</span>`:''}</small></div>${o?(on?`<button class="btn sm" data-a="skwear" data-v="${id}" data-k="">Original</button>`:`<button class="btn p sm" data-a="skwear" data-v="${id}" data-k="${k}">Porter</button>`):`<button class="btn sm" data-a="skview2" data-v="${k}" data-h="${id}">Voir</button>`}</div>`}).join('');
   const html=`<div class="skill skblk skblk2"><div class="sn">👗 Apparences <small>${L.filter(own).length}/${L.length}</small></div>${items}</div>`;
   const old=m.querySelector('.skblk');if(old)old.outerHTML=html;else{const hd=m.querySelector('.hd');(hd||m.firstElementChild).insertAdjacentHTML('afterend',html)}}catch(e){console.warn('skblk',e)}return r}}
 /* la boutique de gemmes : un lien vers les apparences */

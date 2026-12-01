@@ -89,7 +89,9 @@ function items(){const L=[];
   L.push({k:'ber',ic:'🫐',n:T('40 baies de familier','40 familiar berries'),d:'',c:50,lim:6,give:()=>ber(40)});
   L.push({k:'gems',ic:'💎',n:T('60 gemmes','60 gems'),d:'',c:70,lim:6,give:()=>gems(60)});
   L.push({k:'gold',ic:'🪙',n:T("Sac d'or",'Bag of gold'),d:'',c:40,lim:10,give:()=>goldG(1)});
+  for(const [f,at] of MORE){try{const it=f();if(it)L.splice(Math.min(at,L.length),0,it)}catch(e){}}
   return L}
+const MORE=[];/* articles ajoutés par v467 : [fonction, position] */
 try{TITLES.push({k:TT1.k,n:TT1.n,c:TT1.c,d:TT1.d,ok:()=>!!(S.xm26&&S.xm26.b&&S.xm26.b.t1)});TITLES.push({k:TT2.k,n:TT2.n,c:TT2.c,d:TT2.d,ok:()=>!!(S.xm26&&S.xm26.b&&S.xm26.b.t2)})}catch(e){}
 try{FRAMES[FRM.k]=FRM.n;FHINT[FRM.k]=T("Calendrier de l'Avent (case 12)",'Advent calendar (door 12)')}catch(e){}
 try{Object.assign(I18N_EN,{[FRM.n]:FRM.nEn,[TT1.n]:TT1.nEn,[TT2.n]:TT2.nEn,[TT1.d]:TT1.dEn,[TT2.d]:TT2.dEn,"Calendrier de l'Avent (case 12)":'Advent calendar (door 12)'})}catch(e){}
@@ -105,12 +107,15 @@ function tree(w,h,blink){/* sapin vu de face, base en (0,0) */
   const ty=-h*1.02;s+=`<path d="M0 ${ty-10}L3 ${ty-3}L10 ${ty-3}L4.5 ${ty+1.5}L6.5 ${ty+8.5}L0 ${ty+4.4}L-6.5 ${ty+8.5}L-4.5 ${ty+1.5}L-10 ${ty-3}L-3 ${ty-3}Z" fill="#ffd45a" stroke="#140c24" stroke-width="1.4" stroke-linejoin="round"/>`;
   return s}
 function gift(x,y,w,h,c,r){return`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" rx="2" fill="${c}" stroke="#140c24" stroke-width="1.6"/><rect x="${-w*.1}" y="${-h}" width="${w*.2}" height="${h}" fill="${r}"/><path d="M0 ${-h}q-8 -9 -11 -2q2 4 11 2q8 -9 11 -2q-2 4 -11 2" fill="${r}" stroke="#140c24" stroke-width="1.2"/></g>`}
-function scene(){let fl='';for(let i=0;i<26;i++){const x=(i*37)%400,d=(5+(i%5)).toFixed(1),b=((i*0.7)%6).toFixed(1);fl+=`<circle r="${1+(i%3)*.6}" fill="#fff" opacity=".85"><animateMotion dur="${d}s" begin="-${b}s" repeatCount="indefinite" path="M${x} -10q12 70 -6 130t6 120"/></circle>`}
+function scene(){let fl='';for(let i=0;i<40;i++){const x=-150+(i*37)%700,d=(5+(i%5)).toFixed(1),b=((i*0.7)%6).toFixed(1);fl+=`<circle r="${1+(i%3)*.6}" fill="#fff" opacity=".85"><animateMotion dur="${d}s" begin="-${b}s" repeatCount="indefinite" path="M${x} -10q12 70 -6 130t6 120"/></circle>`}
   let pet='';try{pet=`<image href="${RDEpetImg('renne',2)}" x="318" y="118" width="82" height="82"/>`}catch(e){}
-  return`<svg viewBox="0 0 400 220" class="xmsc" role="img" aria-label="${T('Le sapin de Noël du royaume','The kingdom Christmas tree')}"><defs><linearGradient id="xmsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2a2a70"/></linearGradient></defs>
-   <rect width="400" height="220" fill="url(#xmsky)"/>${[[40,30],[120,18],[330,26],[372,60],[210,14],[80,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff" opacity=".8"/>`).join('')}
-   <circle cx="376" cy="30" r="13" fill="#fff6d8" opacity=".9"/><path d="M0 178Q100 160 200 176T400 170V220H0Z" fill="#eef4ff"/><path d="M0 192Q120 180 230 194T400 188V220H0Z" fill="#d8e4f6"/>
+  const pine=(x,y,h)=>`<path d="M${x-h*.36} ${y}L${x} ${y-h}L${x+h*.36} ${y}Z" fill="#1d4a52"/><path d="M${x-h*.2} ${y-h*.45}L${x} ${y-h}L${x+h*.2} ${y-h*.45}Q${x} ${y-h*.55} ${x-h*.2} ${y-h*.45}Z" fill="#eef4ff"/>`;
+  let side='';for(const [x,h] of [[-140,40],[-112,58],[-84,46],[-52,34],[-20,50],[420,48],[446,36],[474,60],[506,44],[534,52]])side+=pine(x,180,h);
+  return`<svg viewBox="-150 0 700 220" preserveAspectRatio="xMidYMid slice" class="xmsc" role="img" aria-label="${T('Le sapin de Noël du royaume','The kingdom Christmas tree')}"><defs><linearGradient id="xmsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2a2a70"/></linearGradient></defs>
+   <rect x="-150" width="700" height="220" fill="url(#xmsky)"/>${[[40,30],[120,18],[330,26],[372,60],[210,14],[80,70],[-120,24],[-60,50],[-30,16],[430,20],[480,44],[530,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff" opacity=".8"/>`).join('')}
+   <circle cx="376" cy="30" r="13" fill="#fff6d8" opacity=".9"/>${side}<path d="M-150 178Q-50 164 0 178Q100 160 200 176T400 170Q470 160 550 176V220H-150Z" fill="#eef4ff"/><path d="M-150 194Q-40 182 0 192Q120 180 230 194T400 188Q480 180 550 192V220H-150Z" fill="#d8e4f6"/>
    <g transform="translate(282 194)">${tree(150,160,true)}</g>${gift(226,198,30,22,'#d8283c','#ffd45a')}${gift(252,203,22,16,'#2a5ab8','#dfe8ff')}${gift(306,204,18,13,'#1f8a4c','#ff4a5a')}
+   <g transform="translate(470 200)">${tree(60,64,true)}</g>${gift(-80,204,20,15,'#e8b83a','#d8283c')}
    ${pet}${fl}</svg>`}
 window.RDExmasScene=scene;
 
@@ -118,29 +123,31 @@ window.RDExmasScene=scene;
 function doorHTML(n,i){const st=dState(n),w=WRAP[i%WRAP.length],R=DOORS[n];
   const inner=st==='open'?`<span class="xdi">${R.ic}</span><small>${esc(T(R.n,R.en))}</small>`:`<span class="xdn">${n}</span>${st==='miss'?`<small class="xdc">❄️ ${CU}</small>`:st==='lock'?`<small class="xdl">❄️</small>`:`<small class="xdt">${T("Aujourd'hui !",'Today!')}</small>`}`;
   return`<button class="xdoor ${st}${R.big?' big':''}" data-a="xmdoor" data-v="${n}" style="--w1:${w[0]};--w2:${w[1]}" ${st==='lock'||st==='open'?'aria-disabled="true"':''} aria-label="${T('Case','Door')} ${n}">${inner}</button>`}
-function xmPage(){const o=X(),ad=advDay(),n=nOpen(),sockOk=o.sock!==dk()&&on(),wn=(o.w&&o.w.d===dk())?o.w.n:0;
-  const toX=new Date(Y,11,25).getTime()-NOW();
-  const giftReady=ad>=25&&n>=24&&!o.gift;
-  const shop=items().map(it=>{const k=o.b[it.k]|0,rest=it.lim-k,can=on()&&rest>0&&o.c>=it.c;
-    let ic=it.ic;if(it.k==='pet'){try{ic=`<img src="${RDEpetImg('renne',hasPet()?3:1)}" alt="" style="width:46px;height:46px;display:block">`}catch(e){}}
-    return`<div class="hevit${it.big?' big':''}${rest<=0?' done':''}"><span class="hic">${ic}</span><div class="hin"><b>${esc(it.n)}</b>${it.d?`<small>${esc(it.d)}</small>`:''}<small class="hlim">${rest>0?T(`Encore ${rest}`,`${rest} left`):T('Épuisé','Sold out')}</small></div>
-      <button class="btn ${it.big?'p':'g'} sm" data-a="xmbuy" data-v="${it.k}" ${can?'':'disabled'}>❄️ ${fmt(it.c)}</button></div>`}).join('');
-  let pimg='';try{pimg=RDEpetImg('renne',hasPet()?3:2)}catch(e){}
-  return`<div class="stack xmp">
-  <div class="card xmhero">${scene()}<div class="xmtt"><span class="xmtag">🎄 ${T('ÉVÉNEMENT DE NOËL','CHRISTMAS EVENT')}</span><div class="h">${T('Noël au Royaume','Christmas in the Kingdom')}</div>
-    <p>${toX>0?T(`Noël dans <b>${dur(toX)}</b>`,`Christmas in <b>${dur(toX)}</b>`):T('Joyeux Noël ! 🎁','Merry Christmas! 🎁')} · ${T("jusqu'au","until")} ${fdate(XE)}</p></div></div>
-  <div class="card xmcal"><div class="row" style="justify-content:space-between;align-items:baseline"><div class="h3" style="margin:0">📅 ${T("Calendrier de l'Avent",'Advent calendar')}</div><span class="muted" style="font-size:12.5px">${n}/24 ${T('ouvertes','opened')}</span></div>
+/* v86 : la page est découpée en morceaux, que le Village de Noël (v467) range dans ses chalets */
+function secHero(){const toX=new Date(Y,11,25).getTime()-NOW();
+  return`<div class="card xmhero">${scene()}<div class="xmtt"><span class="xmtag">🎄 ${T('ÉVÉNEMENT DE NOËL','CHRISTMAS EVENT')}</span><div class="h">${T('Noël au Royaume','Christmas in the Kingdom')}</div>
+    <p>${toX>0?T(`Noël dans <b>${dur(toX)}</b>`,`Christmas in <b>${dur(toX)}</b>`):T('Joyeux Noël ! 🎁','Merry Christmas! 🎁')} · ${T("jusqu'au","until")} ${fdate(XE)}</p></div></div>`}
+function secCal(){const n=nOpen();
+  return`<div class="card xmcal"><div class="row" style="justify-content:space-between;align-items:baseline"><div class="h3" style="margin:0">📅 ${T("Calendrier de l'Avent",'Advent calendar')}</div><span class="muted" style="font-size:12.5px">${n}/24 ${T('ouvertes','opened')}</span></div>
     <p class="muted" style="margin:4px 0 10px;font-size:12.5px">${T(`Une case par jour. Tu as raté un jour ? Rattrape-le pour ${CU} ❄️.`,`One door a day. Missed a day? Catch up for ${CU} ❄️.`)}</p>
-    <div class="xgrid">${ORDER.map(doorHTML).join('')}</div></div>
-  <div class="card xmgift ${giftReady?'ready':''}"><img src="${pimg}" alt=""><div><div class="h3" style="margin:0">🎁 ${T('Le grand cadeau du 25 décembre','The big gift of December 25')}</div>
+    <div class="xgrid">${ORDER.map(doorHTML).join('')}</div></div>`}
+function secGift(){const o=X(),ad=advDay(),n=nOpen(),giftReady=ad>=25&&n>=24&&!o.gift;let pimg='';try{pimg=RDEpetImg('renne',hasPet()?3:2)}catch(e){}
+  return`<div class="card xmgift ${giftReady?'ready':''}"><img src="${pimg}" alt=""><div><div class="h3" style="margin:0">🎁 ${T('Le grand cadeau du 25 décembre','The big gift of December 25')}</div>
     <p class="muted" style="margin:3px 0 6px;font-size:12.5px">${o.gift?T('Ouvert ! Grelot est dans ta Ménagerie 🦌','Opened! Jingle is in your Menagerie 🦌'):T(`Ouvre les 24 cases et, le matin de Noël, Grelot le renne (familier légendaire exclusif) t'attend sous le sapin, avec 300 gemmes.`,`Open all 24 doors and on Christmas morning, Jingle the reindeer (exclusive legendary familiar) is waiting under the tree, with 300 gems.`)}</p>
     <div class="bar"><i style="width:${Math.round(100*n/24)}%"></i></div>
-    ${o.gift?'':`<button class="btn ${giftReady?'p':''} sm" data-a="xmgift" ${giftReady?'':'disabled'} style="margin-top:8px">${giftReady?T('🎁 Ouvrir le grand cadeau','🎁 Open the big gift'):ad<25?T(`Le 25 décembre (${n}/24)`,`On December 25 (${n}/24)`):T(`Il manque ${24-n} case${24-n>1?'s':''}`,`${24-n} door${24-n>1?'s':''} missing`)}</button>`}</div></div>
-  <div class="card hevcur"><div class="hevamt"><span>❄️</span><b class="num">${fmt(o.c)}</b><small>${FL()}</small></div>
+    ${o.gift?'':`<button class="btn ${giftReady?'p':''} sm" data-a="xmgift" ${giftReady?'':'disabled'} style="margin-top:8px">${giftReady?T('🎁 Ouvrir le grand cadeau','🎁 Open the big gift'):ad<25?T(`Le 25 décembre (${n}/24)`,`On December 25 (${n}/24)`):T(`Il manque ${24-n} case${24-n>1?'s':''}`,`${24-n} door${24-n>1?'s':''} missing`)}</button>`}</div></div>`}
+const WAYS=[];/* d'autres façons de gagner des Flocons (ajoutées par v467) */
+function secCur(){const o=X(),sockOk=o.sock!==dk()&&on(),wn=(o.w&&o.w.d===dk())?o.w.n:0;
+  return`<div class="card hevcur"><div class="hevamt"><span>❄️</span><b class="num">${fmt(o.c)}</b><small>${FL()}</small></div>
     <div class="hevways"><button class="btn ${sockOk?'p':''} sm" data-a="xmsock" ${sockOk?'':'disabled'}>${sockOk?T(`🧦 La chaussette du jour : +${SOCK}`,`🧦 Today's stocking: +${SOCK}`):T("✓ Chaussette vidée aujourd'hui",'✓ Stocking emptied today')}</button>
-      <span>⚔️ +${WIN} ${T('par victoire','per win')} (${wn}/${WCAP} ${T("aujourd'hui",'today')})</span><span>🏰 +${DGV} ${T('par expédition au Donjon des Échos','per Echo Dungeon run')}</span></div></div>
-  <div class="card"><div class="h3">🛒 ${T('Boutique de Noël','Christmas Shop')}</div><p class="muted" style="margin:2px 0 8px">${T(`Ouverte jusqu'au ${fdate(XE)}. Les Flocons restants se changeront en or.`,`Open until ${fdate(XE)}. Leftover Snowflakes will turn into gold.`)}</p><div class="hevshop">${shop}</div></div>
-  </div>`}
+      <span>⚔️ +${WIN} ${T('par victoire','per win')} (${wn}/${WCAP} ${T("aujourd'hui",'today')})</span><span>🏰 +${DGV} ${T('par expédition au Donjon des Échos','per Echo Dungeon run')}</span>${WAYS.map(f=>{try{return`<span>${f()}</span>`}catch(e){return''}}).join('')}</div></div>`}
+function shopItem(it){const o=X(),k=o.b[it.k]|0,rest=it.lim-k,can=on()&&rest>0&&o.c>=it.c&&!(it.ok&&!it.ok());
+  let ic=it.ic;if(it.k==='pet'){try{ic=`<img src="${RDEpetImg('renne',hasPet()?3:1)}" alt="" style="width:46px;height:46px;display:block">`}catch(e){}}else if(it.img){try{ic=it.img()}catch(e){}}
+  return`<div class="hevit${it.big?' big':''}${rest<=0?' done':''}${it.cls?' '+it.cls:''}"><span class="hic">${ic}</span><div class="hin"><b>${esc(it.n)}</b>${it.d?`<small>${esc(it.d)}</small>`:''}<small class="hlim">${rest>0?(it.lim>=99?'':T(`Encore ${rest}`,`${rest} left`)):T('Épuisé','Sold out')}</small></div>
+      <button class="btn ${it.big?'p':'g'} sm" data-a="xmbuy" data-v="${it.k}" ${can?'':'disabled'}>❄️ ${fmt(it.c)}</button></div>`}
+function secShop(){
+  return`<div class="card"><div class="h3">🛒 ${T('Boutique de Noël','Christmas Shop')}</div><p class="muted" style="margin:2px 0 8px">${T(`Ouverte jusqu'au ${fdate(XE)}. Les Flocons restants se changeront en or.`,`Open until ${fdate(XE)}. Leftover Snowflakes will turn into gold.`)}</p><div class="hevshop">${items().map(shopItem).join('')}</div></div>`}
+function xmPage(){return`<div class="stack xmp">${secHero()}${secCal()}${secGift()}${secCur()}${secShop()}</div>`}
 window.xmPage=xmPage;
 
 /* ---------- ouvrir une case ---------- */
@@ -164,7 +171,7 @@ const badge=()=>{if(!on())return 0;const o=X(),ad=advDay();let b=0;if(ad>=1&&ad<
 /* ---------- les boutons ---------- */
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-a^="xm"]');if(!b)return;const a=b.dataset.a;
   if(!['xmdoor','xmsock','xmbuy','xmgift','xmgo'].includes(a))return;ev.preventDefault();ev.stopImmediatePropagation();
-  if(a==='xmgo'){closeModal();TAB='event';UI.lz=UI.lz||{};UI.lz.event='noel';render();scrollTo(0,0);return}
+  if(a==='xmgo'){closeModal();TAB='event';UI.lz=UI.lz||{};UI.lz.event='noel';UI.lz.noel=b.dataset.v||null;render();scrollTo(0,0);return}
   if(!on())return;const o=X();
   if(a==='xmdoor'){openDoor(+b.dataset.v,b);return}
   if(a==='xmsock'){if(o.sock===dk())return;o.sock=dk();o.c+=SOCK;save();snd('coin');toast(T(`🧦 +${SOCK} Flocons dans ta chaussette !`,`🧦 +${SOCK} Snowflakes in your stocking!`));render();return}
@@ -203,10 +210,14 @@ try{const it=["🎄 <b>Noël au Royaume</b> : le sapin est installé dans la Fê
  PATCH.unshift({v:85,d:'1er décembre 2026',t:'Noël au Royaume',items:it});it.forEach((x,i)=>{I18N_EN[x]=en[i];try{RDEput(x,en[i])}catch(e){}});
  Object.assign(I18N_EN,{'Noël au Royaume':'Christmas in the Kingdom','1er décembre 2026':'December 1, 2026','Le sapin de Noël':'The Christmas tree',"Calendrier de l'Avent et boutique":'Advent calendar and shop','Noël':'Christmas'})}catch(e){}
 
+/* ---------- pour le Village de Noël (v467) ---------- */
+window.RDExm={X,on,T,NOW,Y,XS,XE,advDay,dk,earn,FL,snd,gold,tix,gems,fl,ber,egg,shard,chest,goldG,items,MORE,WAYS,hasPet,tree,gift,scene,secHero,secCal,secGift,secCur,secShop,nOpen,fdate,badge,CU,SOCK,WIN,WCAP,DGV,TT1,TT2,FRM};
+
 /* ---------- styles ---------- */
 try{const st=document.createElement('style');st.id='v465css';st.textContent=`
 .xmhero{padding:0!important;overflow:hidden;position:relative;border-color:#ff5a5a!important}
-.xmsc{display:block;width:100%;height:auto}
+.xmsc{display:block;width:100%;height:auto;aspect-ratio:400/220}
+@media(min-width:900px){.xmhero .xmsc{aspect-ratio:auto;height:300px}}
 .xmtt{position:absolute;left:12px;top:10px;right:47%;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .xmtt .h{margin:6px 0 2px;font-size:22px}.xmtt p{margin:0;font-size:12.5px}
 .xmtag{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.6px;padding:3px 8px;border-radius:999px;background:#ff5a5a;color:#fff;text-shadow:none}
