@@ -107,7 +107,7 @@ function tree(w,h,blink){/* sapin vu de face, base en (0,0) */
   const ty=-h*1.02;s+=`<path d="M0 ${ty-10}L3 ${ty-3}L10 ${ty-3}L4.5 ${ty+1.5}L6.5 ${ty+8.5}L0 ${ty+4.4}L-6.5 ${ty+8.5}L-4.5 ${ty+1.5}L-10 ${ty-3}L-3 ${ty-3}Z" fill="#ffd45a" stroke="#140c24" stroke-width="1.4" stroke-linejoin="round"/>`;
   return s}
 function gift(x,y,w,h,c,r){return`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" rx="2" fill="${c}" stroke="#140c24" stroke-width="1.6"/><rect x="${-w*.1}" y="${-h}" width="${w*.2}" height="${h}" fill="${r}"/><path d="M0 ${-h}q-8 -9 -11 -2q2 4 11 2q8 -9 11 -2q-2 4 -11 2" fill="${r}" stroke="#140c24" stroke-width="1.2"/></g>`}
-function scene(){let fl='';for(let i=0;i<40;i++){const x=-150+(i*37)%700,d=(5+(i%5)).toFixed(1),b=((i*0.7)%6).toFixed(1);fl+=`<circle r="${1+(i%3)*.6}" fill="#fff" opacity=".85"><animateMotion dur="${d}s" begin="-${b}s" repeatCount="indefinite" path="M${x} -10q12 70 -6 130t6 120"/></circle>`}
+function scene(){const fl='';/* v87 : la neige est faite de particules légères par-dessus (voir v467) */
   let pet='';try{pet=`<image href="${RDEpetImg('renne',2)}" x="318" y="118" width="82" height="82"/>`}catch(e){}
   const pine=(x,y,h)=>`<path d="M${x-h*.36} ${y}L${x} ${y-h}L${x+h*.36} ${y}Z" fill="#1d4a52"/><path d="M${x-h*.2} ${y-h*.45}L${x} ${y-h}L${x+h*.2} ${y-h*.45}Q${x} ${y-h*.55} ${x-h*.2} ${y-h*.45}Z" fill="#eef4ff"/>`;
   let side='';for(const [x,h] of [[-140,40],[-112,58],[-84,46],[-52,34],[-20,50],[420,48],[446,36],[474,60],[506,44],[534,52]])side+=pine(x,180,h);
@@ -125,7 +125,7 @@ function doorHTML(n,i){const st=dState(n),w=WRAP[i%WRAP.length],R=DOORS[n];
   return`<button class="xdoor ${st}${R.big?' big':''}" data-a="xmdoor" data-v="${n}" style="--w1:${w[0]};--w2:${w[1]}" ${st==='lock'||st==='open'?'aria-disabled="true"':''} aria-label="${T('Case','Door')} ${n}">${inner}</button>`}
 /* v86 : la page est découpée en morceaux, que le Village de Noël (v467) range dans ses chalets */
 function secHero(){const toX=new Date(Y,11,25).getTime()-NOW();
-  return`<div class="card xmhero">${scene()}<div class="xmtt"><span class="xmtag">🎄 ${T('ÉVÉNEMENT DE NOËL','CHRISTMAS EVENT')}</span><div class="h">${T('Noël au Royaume','Christmas in the Kingdom')}</div>
+  return`<div class="card xmhero">${scene()}${window.RDEflk?RDEflk(14):''}<div class="xmtt"><span class="xmtag">🎄 ${T('ÉVÉNEMENT DE NOËL','CHRISTMAS EVENT')}</span><div class="h">${T('Noël au Royaume','Christmas in the Kingdom')}</div>
     <p>${toX>0?T(`Noël dans <b>${dur(toX)}</b>`,`Christmas in <b>${dur(toX)}</b>`):T('Joyeux Noël ! 🎁','Merry Christmas! 🎁')} · ${T("jusqu'au","until")} ${fdate(XE)}</p></div></div>`}
 function secCal(){const n=nOpen();
   return`<div class="card xmcal"><div class="row" style="justify-content:space-between;align-items:baseline"><div class="h3" style="margin:0">📅 ${T("Calendrier de l'Avent",'Advent calendar')}</div><span class="muted" style="font-size:12.5px">${n}/24 ${T('ouvertes','opened')}</span></div>

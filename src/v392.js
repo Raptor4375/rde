@@ -122,6 +122,20 @@ const XST={
     return`<ellipse cx="80" cy="235" rx="${62+u*4}" ry="7" fill="#FFFFFF" opacity=".5"/><ellipse cx="80" cy="234" rx="${48+u*3}" ry="4" fill="#FFFFFF" opacity=".55"/>`+G.map(g=>XST.gift(...g)).join('')},
   wreath:(cx,cy,rx,ry)=>{let s='';const n=12;for(let i=0;i<n;i++){const a=i/n*6.283,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry,t=Math.atan2(Math.cos(a)*ry,-Math.sin(a)*rx)*180/Math.PI;
     s+=`<ellipse cx="${R1(x)}" cy="${R1(y)}" rx="2.4" ry="1.1" transform="rotate(${R1(t+(i%2?28:-28))} ${R1(x)} ${R1(y)})" fill="${i%2?'#1F8A4C':'#2EA85E'}" stroke="#0A3A1E" stroke-width=".35"/>`;if(i%3===0)s+=`<circle cx="${R1(x)}" cy="${R1(y-.3)}" r=".95" fill="#E0283C"/>`}return s},
+  /* fourrure blanche : des petites boules serrées le long d'une ligne, avec un contour doux */
+  fur:(pts,r,step)=>{const P=[];for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1],L=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.round(L/(step||r*.9)));for(let j=0;j<n;j++){const t=j/n;P.push([x1+(x2-x1)*t,y1+(y2-y1)*t])}}P.push(pts[pts.length-1]);
+    let o='',w='',h='';P.forEach(([x,y],i)=>{const k=1+(((i*37)%7)-3)*.035,dy=(((i*13)%5)-2)*.12*r;o+=`<circle cx="${R1(x)}" cy="${R1(y+dy)}" r="${R1(r*k+.5)}" fill="#9AA6C2"/>`;w+=`<circle cx="${R1(x)}" cy="${R1(y+dy)}" r="${R1(r*k)}" fill="#FFFFFF"/>`;if(i%2)h+=`<circle cx="${R1(x-r*.25)}" cy="${R1(y+dy-r*.3)}" r="${R1(r*.35)}" fill="#FFFFFF" opacity=".9"/>`});
+    return`<g>${o}${w}<g opacity=".35">${P.map(([x,y],i)=>`<circle cx="${R1(x+r*.2)}" cy="${R1(y+r*.45)}" r="${R1(r*.55)}" fill="#C8D2E6"/>`).join('')}</g>${h}</g>`},
+  ball:(x,y,r)=>`<g><circle cx="${x}" cy="${y}" r="${R1(r+.6)}" fill="#9AA6C2"/><circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF"/>${[[-.4,-.3,.5],[.35,.2,.45],[-.1,.45,.4],[.3,-.45,.35]].map(([a,b,c])=>`<circle cx="${R1(x+a*r)}" cy="${R1(y+b*r)}" r="${R1(c*r)}" fill="#E4EAF4"/>`).join('')}<circle cx="${R1(x-r*.35)}" cy="${R1(y-r*.35)}" r="${R1(r*.3)}" fill="#FFFFFF"/></g>`,
+  /* le bonnet de Noël (coordonnées du portrait : il se pose sur les cheveux, sous l'auréole) */
+  hat:()=>`<g><path d="M33.4 36Q32.6 25.6 44.6 22.6Q56.4 20.6 62.6 26.4Q66.8 30.4 67 36Z" fill="#D8283C" stroke="#4A0410" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M38.4 24.6Q49 20.6 60 25.4Q53 23.6 46 24.6Q41 25.6 38.4 24.6Z" fill="#FF6A7A" opacity=".8"/>
+    <path d="M45 23Q33.4 22.4 27.4 29.6Q24 33.6 23.6 40Q27.8 36 31.2 33.6Q35 30.6 40.4 29.4Z" fill="#B81A30" stroke="#4A0410" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M40 25.6Q33 27 29 32" stroke="#FF6A7A" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".7"/>`+XST.fur([[31.2,38.6],[40,34.8],[50,33.4],[60,34.8],[68.8,38.6]],2.5,2.3)+XST.ball(23.6,41,3.6)+`</g>`,
+  bow:(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0Q-6.4 -5.6 -8.6 -1.2Q-6.6 3.4 0 0Z" fill="#D8283C" stroke="#4A0410" stroke-width=".6"/><path d="M0 0Q6.4 -5.6 8.6 -1.2Q6.6 3.4 0 0Z" fill="#D8283C" stroke="#4A0410" stroke-width=".6"/>
+    <path d="M-5.6 -2.2Q-4 -1.4 -2 -.6M5.6 -2.2Q4 -1.4 2 -.6" stroke="#FF7A88" stroke-width=".7" fill="none" stroke-linecap="round"/><path d="M-.8 .6L-3.6 8.6L-1.4 7.6L-.2 9.4L.2 .8Z" fill="#B8162E" stroke="#4A0410" stroke-width=".4"/><path d="M.8 .6L3.8 8.2L1.4 7.6L.4 9.4L-.2 .8Z" fill="#B8162E" stroke="#4A0410" stroke-width=".4"/><circle r="1.6" fill="#E8344C" stroke="#4A0410" stroke-width=".5"/></g>`,
+  bell:(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -3.6Q-2.8 -3.6 -3 0L-3.6 2.4H3.6L3 0Q2.8 -3.6 0 -3.6Z" fill="#FFD45A" stroke="#7A5010" stroke-width=".5"/><circle cy="3" r=".9" fill="#7A5010"/><path d="M-1.6 -2Q-2.2 -.6 -2.2 1" stroke="#FFF6C8" stroke-width=".6" fill="none"/></g>`,
+  bokeh:(pts,op)=>pts.map(([x,y,r,c])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${R1(op*.32)}"/><circle cx="${x}" cy="${y}" r="${R1(r*.55)}" fill="${c}" opacity="${R1(op*.4)}"/><circle cx="${x}" cy="${y}" r="${R1(r*.22)}" fill="#FFFFFF" opacity="${R1(op*.7)}"/>`).join(''),
   lights:(pts,op)=>{const C=['#FF3A4A','#FFD84A','#58E4D3','#FF8AD8','#7AFF8A'];let s='',k=0;for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1],mx=(x1+x2)/2,my=Math.max(y1,y2)+6;
       s+=`<path d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#1A3A24" stroke-width=".8" opacity="${op}"/>`;for(let j=1;j<5;j++){const t=j/5,x=(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,y=(1-t)*(1-t)*y1+2*(1-t)*t*my+t*t*y2;s+=`<circle cx="${R1(x)}" cy="${R1(y+1)}" r="1.7" fill="${C[(k++)%C.length]}" opacity="${op}"/>`}}return s}};
 /* ================= LE CATALOGUE ================= */
@@ -276,14 +290,24 @@ const DEF=[
     b:u=>drift(6+u*2,SH.star,{x0:10,x1:150,y:-14,dy:262,d0:7,d1:11,sw:10,c:['#FFE8B0','#E8D8FF','#FFF6DC'],r:[2.2,1.6,2.8],op:.9})+EXT.hem(u)}}
 ,
 /* --- Événement « Noël au Royaume » 2026 : Village de Noël (exclusivité) --- */
-{k:'se_noel',hero:64,rar:'l',ex:1,season:'xm26',how:"Événement de Noël 2026 : Village de Noël",n:"Séraphine, Ange de Noël",d:"Chaque nuit de Noël, Séraphine quitte les cieux avec une étoile entre les mains. Ses six ailes se couvrent de neige, ses rubans prennent la couleur du houx, et partout où elle passe, les fenêtres s'allument une à une.",
-  map:[w(318,352,{h:353,k:.3,sm:1.05}),w(250,300,{h:212,k:.2,sm:.55},{smin:.12})],
-  gr:{bg:['#FFFDF0','#FFE9A8','#3E8A6A','#123A3A','#050F14'],gl:['#FFFFFF','#FFF6DC','#FFD27A'],pk:['#FF8A94','#E0283C','#8A0E22'],gm:['#E0FFE8','#2EB86A','#0E5A32'],rb:['#FFFFFF','#F6F9FF','#C8D6EA'],bb:['#FFF6DC','#2E7A5E','#050F14']},
+{k:'se_noel',hero:64,rar:'l',ex:1,season:'xm26',how:"Événement de Noël 2026 : Village de Noël",n:"Séraphine, Ange de Noël",d:"Chaque nuit de Noël, Séraphine quitte les cieux avec une étoile entre les mains. Elle troque sa robe blanche contre le velours rouge bordé de fourrure, coiffe son bonnet de Noël, et partout où elle passe, les fenêtres s'allument une à une.",
+  /* robe de velours rouge bordée de fourrure blanche, bonnet de Noël, sucre d'orge, fond vert sapin et lumières */
+  map:[w(318,352,{h:353,k:.3,sm:1.05}),w(250,300,{h:350,k:.2,s:.72,lf:[-.33,.74]},{smin:.12,lmax:.9})],
+  gr:{bg:['#FFFBE8','#FFE7A0','#3C9A64','#145A3A','#062414'],gl:['#FFFFFF','#FFF6DC','#FFD27A'],pk:['#FFFFFF','#F2F5FA','#C9D2E4'],gm:['#E0FFE8','#2EB86A','#0E5A32'],rb:['#FF6276','#D01A36','#780A1E'],bb:['#FFF6DC','#3C9A64','#0C3A24']},
+  els:[{has:['d="M63.6 44Q68 46 70 52','d="M63.8 47Q67 52 67 58'],set:{fill:'#D8283C'}},
+    {has:['d="M44 86L52 92L50 96L41 90Z"','d="M116 110L104 112L105 116L117 114Z"','d="M66 60Q80 66 94 60L95 64Q80 70 65 64Z"','d="M38.6 72.6Q50 77.6 61.4 72.6L62.4 75.4Q50 80.6 37.6 75.4Z"'],set:{fill:'#FFFFFF',stroke:'#9AA6C2'}}],
   forms:['Ange de Noël','Étoile des Neiges','Lumière du Réveillon','Gloire de Noël'],
-  fx:{pb:u=>XST.star(16,16,5.6+u*.5,u,0)+[[86,12,1.5],[78,28,1],[10,42,1.1],[92,40,1]].map(([x,y,r])=>sp4(x,y,r,'#FFF4C8',.9)).join(''),
-    p:u=>XST.wreath(50,18,12,3)+XST.holly(35.4,45.6,.6,-24)+place([[8,64,2.6],[93,58,2.4],[90,88,2],[9,90,2.2]],SH.flake,['#FFFFFF','#E8F4FF']),
-    bb:u=>XST.star(80,18,10+u,u,1)+`<path d="M80 26L30 244H130Z" fill="#FFF4C8" opacity="${R1(.07+u*.02)}"/>`+XST.lights([[6,70],[44,58],[80,64],[116,58],[154,70]],.9),
-    b:u=>HGs(XST.wreath(50,18,12,3)+XST.holly(35.4,45.6,.6,-24))+drift(7+u*2,SH.flake,{x0:8,x1:152,y:-16,dy:262,d0:6,d1:10,sw:12,c:['#FFFFFF','#E8F4FF','#DFF2FF'],r:[3.4,2.6,4.2],op:.92})+drift(3+u,SH.star,{x0:14,x1:146,y:-12,dy:258,d0:8,d1:12,sw:8,c:['#FFE9A8','#FFF4C8'],r:[2,1.6],op:.9,seed:.4})+XST.hem(u)}}
+  fx:{pb:u=>XST.bokeh([[12,30,6,'#FF5A6A'],[88,24,5,'#FFD84A'],[92,62,6,'#7AFF9A'],[7,66,5,'#FFD84A'],[22,10,4,'#FFFFFF'],[80,8,4,'#FF5A6A']],.9+u*.05)+XST.star(16,16,5.4+u*.5,u,0)+XST.lights([[-2,4],[24,12],[50,7],[76,12],[102,4]],.95),
+    p:u=>XST.hat()+XST.holly(40.6,34.6,.62,-18)+XST.fur([[35.4,73.6],[42,76.8],[50,78.2],[58,76.8],[64.6,73.6]],2.3,2.1)+place([[8,64,2.6],[93,58,2.4],[90,88,2],[9,90,2.2]],SH.flake,['#FFFFFF','#E8F4FF']),
+    bb:u=>XST.bokeh([[14,40,8,'#FF5A6A'],[146,36,8,'#FFD84A'],[150,130,9,'#7AFF9A'],[10,150,8,'#FFD84A'],[30,8,6,'#FFFFFF'],[132,4,6,'#FF5A6A'],[150,190,7,'#FF5A6A'],[12,200,6,'#FFFFFF']],1)+XST.lights([[0,6],[40,16],[80,10],[120,16],[160,6]],.95)+`<path d="M80 26L30 244H130Z" fill="#FFF4C8" opacity="${R1(.06+u*.02)}"/>`,
+    b:u=>HGs(XST.hat()+XST.holly(40.6,34.6,.62,-18))
+      +XST.fur([[64.6,62.4],[72,65],[80,66.4],[88,65],[95.4,62.4]],2.3,2.1)
+      +XST.fur([[41.6,88.2],[46.6,91.6],[51.4,94.6]],2.6,2.2)+XST.fur([[104.4,114.2],[110.4,113.2],[116.6,112.2]],2.6,2.2)
+      +`<path d="M118 40L114 214" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M118 40L114 214" stroke="#D8283C" stroke-width="2.6" stroke-dasharray="3.4 3.4"/>`
+      +XST.bow(117.6,40.6,.9)+XST.bell(113.2,48,1)+XST.bell(121.8,48,1)+XST.holly(124.6,34.4,.55,30)
+      +XST.fur([[45.6,205.2],[53.6,207.6],[62,208.8],[71,209],[80,208.6],[89,209],[98,208.8],[106.4,207.6],[114.4,205.2]],3.1,2.6)
+      +(u>=2?place([[70,140,1.6],[92,170,1.4],[60,186,1.5],[100,128,1.3],[84,98,1.4]],SH.star,['#FFE9A8','#FFF4C8']):'')
+      +drift(7+u*2,SH.flake,{x0:8,x1:152,y:-16,dy:262,d0:6,d1:10,sw:12,c:['#FFFFFF','#E8F4FF','#DFF2FF'],r:[3.4,2.6,4.2],op:.92})+drift(3+u,SH.star,{x0:14,x1:146,y:-12,dy:258,d0:8,d1:12,sw:8,c:['#FFE9A8','#FFF4C8'],r:[2,1.6],op:.9,seed:.4})+XST.hem(u)}}
 ];
 /* ---------- enregistrement ---------- */
 const SK2={},VK={},SKL=[];let vid=401;

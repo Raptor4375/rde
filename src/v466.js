@@ -167,16 +167,19 @@ const HAT=`<g class="xhat2"><path d="M30 35Q34 18 52 14Q70 10 84 4Q80 16 72 22Q6
 {const lp=lobbyPage;lobbyPage=function(){let h=lp.apply(this,arguments);try{if(XM()){const i=h.indexOf('class="plume"');if(i>0){const j=h.indexOf('</svg>',i);if(j>0)h=h.slice(0,j)+HAT+h.slice(j)}}}catch(e){}return h}}
 /* une guirlande lumineuse sous la barre du haut */
 {let el=null;const pos=()=>{try{const on=XM();if(!on){if(el)el.style.display='none';return}if(!el){el=document.createElement('div');el.id='xgar';el.setAttribute('aria-hidden','true');document.body.appendChild(el)}
-  const hd=document.querySelector('header.top');const r=hd?hd.getBoundingClientRect():null;el.style.display=r&&r.height?'block':'none';if(r){el.style.top=Math.round(r.bottom-6)+'px';el.style.left=Math.round(r.left)+'px';el.style.width=Math.round(r.width)+'px'}}catch(e){}};
+  const hd=document.querySelector('header.top');const r=hd?hd.getBoundingClientRect():null;const k=r&&r.height?[Math.round(r.bottom-6),Math.round(r.left),Math.round(r.width)].join(','):'';if(k===el.__k)return;el.__k=k;el.style.display=k?'block':'none';if(k){el.style.top=Math.round(r.bottom-6)+'px';el.style.left=Math.round(r.left)+'px';el.style.width=Math.round(r.width)+'px'}}catch(e){}};
   setInterval(pos,1500);addEventListener('resize',pos);setTimeout(pos,800)}
-try{const st=document.createElement('style');st.textContent=`#xgar{position:fixed;height:14px;pointer-events:none;z-index:40;
- background:radial-gradient(circle at 6px 8px,#ff3a4a 2.8px,transparent 3.6px) 0 0/56px 14px,radial-gradient(circle at 20px 9px,#ffd84a 2.8px,transparent 3.6px) 0 0/56px 14px,radial-gradient(circle at 34px 8px,#58e4d3 2.8px,transparent 3.6px) 0 0/56px 14px,radial-gradient(circle at 48px 9px,#7aff8a 2.8px,transparent 3.6px) 0 0/56px 14px,
- repeating-linear-gradient(90deg,transparent 0 2px,transparent 2px 56px);animation:xgl 2.6s ease-in-out infinite}
+/* v87 : la guirlande ne fait plus travailler le téléphone à chaque image : les ampoules sont dessinées une fois,
+   seule une couche de lueur (déjà dessinée) change d'opacité, ce que la carte graphique fait toute seule */
+try{const st=document.createElement('style');st.textContent=`#xgar{position:fixed;height:14px;pointer-events:none;z-index:40;contain:strict;
+ background:radial-gradient(circle at 6px 8px,#ff3a4a 2.8px,transparent 3.6px) 0 0/56px 14px,radial-gradient(circle at 20px 9px,#ffd84a 2.8px,transparent 3.6px) 0 0/56px 14px,radial-gradient(circle at 34px 8px,#58e4d3 2.8px,transparent 3.6px) 0 0/56px 14px,radial-gradient(circle at 48px 9px,#7aff8a 2.8px,transparent 3.6px) 0 0/56px 14px}
 #xgar::before{content:'';position:absolute;left:0;right:0;top:4px;height:6px;border-top:1.2px solid rgba(30,50,30,.9);border-radius:50%}
-@keyframes xgl{0%,100%{filter:drop-shadow(0 0 1px rgba(255,230,150,.4)) brightness(.85)}50%{filter:drop-shadow(0 0 5px rgba(255,230,150,.95)) brightness(1.15)}}
-html.scrl #xgar,html.chatty #xgar{animation-play-state:paused}`;document.head.appendChild(st)}catch(e){}
+#xgar::after{content:'';position:absolute;left:0;right:0;top:-3px;bottom:-3px;opacity:.3;will-change:opacity;animation:xgarg 2.6s ease-in-out infinite;
+ background:radial-gradient(circle at 6px 11px,rgba(255,90,100,.75),transparent 7px) 0 0/56px 20px,radial-gradient(circle at 20px 12px,rgba(255,226,120,.75),transparent 7px) 0 0/56px 20px,radial-gradient(circle at 34px 11px,rgba(120,240,225,.75),transparent 7px) 0 0/56px 20px,radial-gradient(circle at 48px 12px,rgba(150,255,160,.75),transparent 7px) 0 0/56px 20px}
+@keyframes xgarg{0%,100%{opacity:.18}50%{opacity:.9}}
+html.scrl #xgar::after,html.chatty #xgar::after{animation-play-state:paused}`;document.head.appendChild(st)}catch(e){}
 /* les feuilles mortes deviennent des flocons pendant Noël */
 {const lb=lobbyBlock;lobbyBlock=function(tab){let h=lb.apply(this,arguments);try{if(XM())h=h.replace(/<i class="leaf"/g,'<i class="snow xsnw"')}catch(e){}return h}}
-try{const st=document.createElement('style');st.textContent=`.lbfx i.xsnw{position:absolute;top:-8px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 4px #fff;animation:xsnw 7s linear infinite;opacity:.9}
+try{const st=document.createElement('style');st.textContent=`.lbfx i.xsnw{position:absolute;top:-8px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff 0 40%,rgba(255,255,255,.35) 60%,transparent 72%);animation:xsnw 7s linear infinite;opacity:.9}
 @keyframes xsnw{0%{transform:translate(0,0)}50%{transform:translate(10px,120px)}100%{transform:translate(-6px,260px);opacity:.2}}`;document.head.appendChild(st)}catch(e){}
 }catch(e){console.warn('v466',e)}})();

@@ -207,8 +207,11 @@ function krLair(dead){const R=rng(77);let s=`<defs><linearGradient id="klA" x1="
     s+=`<path d="M60 40Q70 100 62 170M-40 30Q-30 90 -44 150M440 40Q428 100 436 160M520 30Q508 80 516 140" stroke="#9a9ab0" stroke-width="2.4" fill="none" stroke-dasharray="5 2.6"/>`}
   else s+=`<path d="M-160 210L-100 198L-40 204L40 196L90 204L150 192L220 202L290 194L350 204L420 196L480 204L560 198V210Z" fill="#eaf4ff"/>`+[[-90,110],[20,60],[80,150],[420,90],[500,150],[460,40]].map(([x,y])=>`<g transform="translate(${x} ${y})" opacity=".85"><circle r="10" fill="#fff2b0" opacity=".25"/><path d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#fff6d8"/></g>`).join('');
   s+=`<g transform="translate(160 2) scale(2.06)">${krBody(dead)}</g>`;
-  for(let i=0;i<40;i++){const x=-150+(i*41+7)%700,d=(5+(i%5)).toFixed(1),b=((i*.7)%5).toFixed(1);s+=`<circle r="${(.9+(i%3)*.5).toFixed(1)}" fill="#fff" opacity=".8"><animateMotion dur="${d}s" begin="-${b}s" repeatCount="indefinite" path="M${x} -8q10 60 -5 110t5 110"/></circle>`}
-  return`<svg viewBox="-160 0 720 210" preserveAspectRatio="xMidYMid slice" class="xksc" role="img" aria-label="Krampus">${s}</svg>`}
+  return`<svg viewBox="-160 0 720 210" preserveAspectRatio="xMidYMid slice" class="xksc" role="img" aria-label="Krampus">${s}</svg>`+FLK(14)}
+/* v87 : la neige qui tombe par-dessus les grands dessins est faite de petites particules que la carte graphique déplace
+   toute seule (avant, elle était dans le dessin, que le téléphone redessinait en entier à chaque image) */
+function FLK(n){let h='';for(let i=0;i<n;i++)h+=`<i style="left:${(i*37+11)%100}%;width:${3+(i%3)}px;height:${3+(i%3)}px;animation-duration:${(5.4+(i%5)*.9).toFixed(1)}s;animation-delay:-${((i*.73)%5.4).toFixed(1)}s"></i>`;return`<div class="xflk" aria-hidden="true">${h}</div>`}
+window.RDEflk=FLK;
 /* le décor du combat contre Krampus (comme les autres décors : fixe, seules les particules bougent) */
 function krBattle(){const R=rng(1712);let s=`<defs><linearGradient id="kbA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a20"/><stop offset=".6" stop-color="#1c1a46"/><stop offset="1" stop-color="#3a2450"/></linearGradient><radialGradient id="kbG" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#ff3a2a" stop-opacity=".3"/><stop offset="1" stop-color="#ff3a2a" stop-opacity="0"/></radialGradient><linearGradient id="kbI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf6ff"/><stop offset="1" stop-color="#6aa4e0"/></linearGradient></defs>`;
   s+=`<rect width="600" height="600" fill="url(#kbA)"/><rect width="600" height="600" fill="url(#kbG)"/>`;
@@ -513,7 +516,7 @@ function chPage(){const o=X();o.chv=1;const own=skOwned(SKK),have=!!(S.heroes&&S
   else act=`<div class="xchway"><b>1. ${T('Attaquer Krampus 20 fois','Attack Krampus 20 times')}</b><div class="bar"><i style="width:${Math.min(100,Math.round(100*k.n/20))}%"></i></div><small>${Math.min(k.n,20)}/20 ${T('attaques','attacks')}</small>${trOk(t20)?`<button class="btn sm p" data-a="xmkt" data-v="${t20}">🎁 ${T('Récupérer','Claim')}</button>`:kOpen()?`<button class="btn sm" data-a="lzg" data-t="noel" data-v="antre">👹 ${T("À l'antre",'To the lair')}</button>`:''}</div>
     <div class="xchway"><b>2. ${T('Au Marché de Noël','At the Christmas Market')}</b><small>${T('Pour 1 500 Flocons','For 1,500 Snowflakes')} (❄️ ${fmt(o.c)})</small><button class="btn sm ${o.c>=1500?'p':''}" data-a="xmbuy" data-v="seno" ${o.c>=1500&&on()?'':'disabled'}>❄️ 1 500</button></div>`;
   return`<div class="card xchp"><div class="xchb">${body}</div><div class="xchi"><span class="xmtag" style="background:linear-gradient(90deg,#b8162e,#e0a83a)">★ ${T('LÉGENDAIRE · EXCLUSIVITÉ DE NOËL','LEGENDARY · CHRISTMAS EXCLUSIVE')}</span><div class="h" style="margin:6px 0 4px">${esc(T(D.n,'Séraphine, Christmas Angel'))}</div>
-    <p style="font-size:13px;margin:0 0 8px">${esc(T(D.d,"Every Christmas night, Séraphine leaves the heavens with a star in her hands. Her six wings are covered in snow, her ribbons turn holly red, and wherever she goes, the windows light up one by one."))}</p>
+    <p style="font-size:13px;margin:0 0 8px">${esc(T(D.d,"Every Christmas night, Séraphine leaves the heavens with a star in her hands. She trades her white robe for red velvet trimmed with fur, puts on her Christmas hat, and wherever she goes, the windows light up one by one."))}</p>
     <div class="xchbon">⚡ ${T('+10 % PV, ATQ et DÉF · +3 VIT quand elle est portée','+10 % HP, ATK and DEF · +3 SPD when worn')}</div>
     <div class="skanote">${T("🎬 <b>Animations de combat exclusives</b> : l'étoile de Noël descend du ciel, un rayon d'or touche chaque allié et un cadeau s'ouvre au-dessus de lui. En ultra, les cloches sonnent et des étoiles filantes traversent le ciel.","🎬 <b>Exclusive battle animations</b>: the Christmas star comes down from the sky, a golden beam touches every ally and a gift opens above them. In ultra, the bells ring and shooting stars cross the sky.")}</div>
     <div style="margin-top:10px">${act}</div></div></div>
@@ -597,7 +600,7 @@ try{const it=["🏘️ <b>Décors 2.0</b> : tous les lieux du royaume gagnent en
    'Événement de Noël 2026 : Village de Noël':'Christmas event 2026: Christmas Village','Village de Noël':'Christmas Village','Village':'Village',
    '🎟️ Exclusivités du Pass et des événements':'🎟️ Pass and event exclusives','EXCLUSIVE · NOËL':'EXCLUSIVE · CHRISTMAS','🎄 Noël':'🎄 Christmas',
    "À gagner en attaquant Krampus 20 fois, ou au Marché de Noël (Fête foraine → Noël).":"Earn it by attacking Krampus 20 times, or at the Christmas Market (Fair → Christmas).",
-   "Chaque nuit de Noël, Séraphine quitte les cieux avec une étoile entre les mains. Ses six ailes se couvrent de neige, ses rubans prennent la couleur du houx, et partout où elle passe, les fenêtres s'allument une à une.":"Every Christmas night, Séraphine leaves the heavens with a star in her hands. Her six wings are covered in snow, her ribbons turn holly red, and wherever she goes, the windows light up one by one."})}catch(e){}
+   "Chaque nuit de Noël, Séraphine quitte les cieux avec une étoile entre les mains. Elle troque sa robe blanche contre le velours rouge bordé de fourrure, coiffe son bonnet de Noël, et partout où elle passe, les fenêtres s'allument une à une.":"Every Christmas night, Séraphine leaves the heavens with a star in her hands. She trades her white robe for red velvet trimmed with fur, puts on her Christmas hat, and wherever she goes, the windows light up one by one."})}catch(e){}
 
 /* =====================================================================================
    9. LES STYLES
@@ -611,6 +614,9 @@ try{const st=document.createElement('style');st.id='v467css';st.textContent=`
 .xmsay b{display:block;font-size:12px;color:#1f8a4c;letter-spacing:.02em}.xmsay p{margin:2px 0 0;font-size:13.5px;line-height:1.35}.xmsay .btn{margin-top:8px}
 .xkhero{padding:0!important;overflow:hidden;position:relative;border-color:#ff5a5a!important}
 .xksc{display:block;width:100%;height:auto;aspect-ratio:400/210}
+.xflk{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}.xflk i{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.85;animation:xflk linear infinite;will-change:transform}
+@keyframes xflk{0%{transform:translate(0,0)}50%{transform:translate(8px,170px)}100%{transform:translate(-6px,340px)}}
+html.scrl .xflk i,html.chatty .xflk i{animation-play-state:paused}
 @media(min-width:900px){.xkhero .xksc{aspect-ratio:auto;height:330px}}
 .xktt{position:absolute;left:12px;top:10px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.75)}
 .xktt .h{margin:6px 0 0;font-size:26px;line-height:1}.xktt p{margin:2px 0 0;font-size:13px;font-weight:800;opacity:.9}
