@@ -152,7 +152,7 @@ const setX=()=>{try{document.documentElement.classList.toggle('xmas',XM())}catch
 {const lb=lobbyBlock;lobbyBlock=function(tab){let h=lb.apply(this,arguments);try{const k=240/XH;
   h=h.replace(/class="lbh" style="left:([\d.]+)%;top:(-?[\d.]+)%;width:([\d.]+)%;height:([\d.]+)%"/g,(m,l,t,w,hh)=>`class="lbh" style="left:${l}%;top:${(+t*k).toFixed(1)}%;width:${w}%;height:${(+hh*k).toFixed(1)}%"`)}catch(e){}return h}}
 /* l'image fixe du décor garde les bonnes proportions */
-try{if(typeof lbStatic==='function'&&typeof LBST!=='undefined'){const ric=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,600);
+try{const IMG=window.RDEIMG;if(IMG&&typeof lbStatic==='function'&&typeof LBST!=='undefined'){const ric=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,600);
   const calm=f=>{const go=()=>{try{if(typeof scrollBusy==='function'&&scrollBusy())return setTimeout(()=>ric(go),1500)}catch(e){}f()};ric(go)};
   const CW=900,CH=Math.round(900*XH/400);
   const apply=(u,p)=>{LBST.set(u,p);document.querySelectorAll('.lobby>img.lbanim').forEach(a=>{if(a.getAttribute('src')===u&&!(a.previousElementSibling&&a.previousElementSibling.classList.contains('lbst')))a.insertAdjacentHTML('beforebegin',`<img class="lbimg lbst" src="${p}" alt="" aria-hidden="true" draggable="false">`)})};
