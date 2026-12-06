@@ -40,22 +40,32 @@ const ric=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:2500}):f=
    (au lieu d'un masque que le téléphone recalculait à chaque affichage) */
 const MOBQ='not all and (min-width:900px) and (min-aspect-ratio:5/4)',BAKED=new Set();
 const mob=()=>{try{return matchMedia(MOBQ).matches}catch(e){return true}};
-function convert(j){return new Promise(res=>{let own=null;const fin=()=>{try{if(own)URL.revokeObjectURL(own)}catch(e){}res()};
+function convert(j){return new Promise(res=>{let own=null,done=0,to=0;const fin=ok=>{if(done)return;done=1;clearTimeout(to);try{if(own)URL.revokeObjectURL(own)}catch(e){}res(!!ok)};to=setTimeout(()=>fin(false),12000);
   try{own=URL.createObjectURL(new Blob([j.txt],{type:'image/svg+xml'}));const im=new Image();
     im.onload=()=>{try{const c=document.createElement('canvas');c.width=CW;c.height=j.ch;const x=c.getContext('2d');x.drawImage(im,0,0,CW,j.ch);
       if(j.mask){x.globalCompositeOperation='destination-in';const g=x.createLinearGradient(0,0,0,j.ch);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.11,'rgba(0,0,0,1)');g.addColorStop(.7,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,CW,j.ch);x.globalCompositeOperation='source-over'}
-      c.toBlob(b=>{try{if(b){const p=IMG.put(j.k,b);if(j.mask)BAKED.add(p);LBST.set(j.u,p)}}catch(e){}fin()},'image/webp',.82)}catch(e){fin()}};
-    im.onerror=fin;im.src=own}catch(e){fin()}})}
-function pump(){if(running||!Q.length)return;if(!idle()){setTimeout(pump,700);return}
-  Q.sort((a,b)=>b.pri-a.pri);const j=Q.shift();running=1;
-  ric(()=>{convert(j).then(()=>{running=0;setTimeout(pump,j.pri?150:1500)})})}
+      c.toBlob(b=>{let ok=false;try{if(b){const p=IMG.put(j.k,b);if(j.mask)BAKED.add(p);LBST.set(j.u,p);ok=true}}catch(e){}fin(ok)},'image/webp',.82)}catch(e){fin(false)}};
+    im.onerror=()=>fin(false);im.src=own}catch(e){fin(false)}})}
+/* une photo qui n'arrive pas à se faire sur ce téléphone : on réessaie une fois, puis on montre le dessin comme avant
+   (jamais de décor vide) */
+const FAIL=new Set();
+function showAnim(u){try{if(LBST.get(u)||strOf(u)==null)return;document.querySelectorAll('.lobby>[data-lbu]').forEach(el=>{if(el.getAttribute('data-lbu')!==u||!el.classList.contains('lbph'))return;
+  const im=new Image();im.className='lbimg lbanim';im.setAttribute('data-lbu',u);im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;im.src=u;el.replaceWith(im)})}catch(e){}}
+function fail(j){j.tries=(j.tries||0)+1;if(j.tries<2)Q.push(j);else{FAIL.add(j.u);showAnim(j.u)}}
+const busyB=()=>{try{return typeof B!=='undefined'&&!!B&&!B.done}catch(e){return false}};
+/* le décor que le joueur regarde se fait tout de suite ; les autres attendent qu'il ne touche plus l'écran */
+function pump(){if(running||!Q.length)return;Q.sort((a,b)=>b.pri-a.pri);const j0=Q[0];
+  if(document.hidden||busyB()||(!j0.pri&&!idle())){setTimeout(pump,j0.pri?400:900);return}
+  const j=Q.shift();running=1;const go=()=>{convert(j).then(ok=>{running=0;if(!ok)fail(j);setTimeout(pump,j.pri?60:1500)})};
+  if(j.pri)setTimeout(go,30);else ric(go)}
 const ready=IMG.ready&&IMG.ready.then?IMG.ready:Promise.resolve();
 /* le texte du dessin est déjà en mémoire (pas besoin de le relire : plus rapide, et ça marche partout) */
 const strOf=u=>{try{for(const [v,x] of LBIMG)if(x===u)return v}catch(e){}return null};
+const K2=new Map();let LSK={};try{LSK=JSON.parse(localStorage.getItem('rde-lastscn')||'{}')||{}}catch(e){LSK={}}
 lbStatic=function(u){LBST.set(u,null);const mem=strOf(u);
-  Promise.all([mem!=null?Promise.resolve(mem):fetch(u).then(r=>r.text()),ready]).then(([txt])=>{const mask=mob(),k=(mask?'nm':'n')+IMG.hash(txt),hit=IMG.get(k);if(hit){if(mask)BAKED.add(hit);LBST.set(u,hit);return}
+  Promise.all([mem!=null?Promise.resolve(mem):fetch(u).then(r=>r.text()),ready]).then(([txt])=>{const mask=mob(),k=(mask?'nm':'n')+IMG.hash(txt),hit=IMG.get(k);K2.set(u,k);if(hit){if(mask)BAKED.add(hit);LBST.set(u,hit);return}
     const vb=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(txt),ch=vb?Math.round(CW*vb[2]/vb[1]):675;
-    Q.push({u,txt,k,ch,mask,pri:HOT.has(u)?1:0});pump()}).catch(()=>{})};
+    Q.push({u,txt,k,ch,mask,pri:HOT.has(u)?1:0});pump()}).catch(()=>{FAIL.add(u);showAnim(u)})};
 /* ---------- 3. jamais le gros dessin : la photo, sinon la dernière photo du lieu, sinon un ciel ---------- */
 const U2=new Map(),LASTP={};let inR=0,bg=0;
 {const r0=render;render=function(){inR++;try{return r0.apply(this,arguments)}finally{inR--;applyDeco()}}}
@@ -75,12 +85,18 @@ function prep(){lt=0;if(!LQ.size)return;if(!idle()||Date.now()-lastIn<4000||runn
   const h=ls.apply(this,arguments);
   try{if(typeof h!=='string')return h;const a=/class="lbimg lbanim" src="([^"]+)"/.exec(h);if(!a)return h;const u=a[1];U2.set(u,tab);
     const st=LBST.get(u);if(st){LASTP[tab]=st;return imgH(st)}
-    if(!bg){HOT.add(u);for(const j of Q)if(j.u===u)j.pri=1}
-    const old=/class="lbimg lbst" src="([^"]+)"/.exec(h),prev=LASTP[tab]||(old&&old[1]);
+    if(FAIL.has(u))return h;
+    if(!bg){HOT.add(u);let f=0;for(const j of Q)if(j.u===u){j.pri=1;f=1}if(f)setTimeout(pump,0)}
+    /* en attendant : la dernière photo de ce lieu (même d'une autre heure, même d'une partie précédente) */
+    const old=/class="lbimg lbst" src="([^"]+)"/.exec(h);let prev=LASTP[tab];
+    if(!prev&&LSK[tab]){prev=IMG.get(LSK[tab]);if(prev&&LSK[tab].slice(0,2)==='nm')BAKED.add(prev)}
+    if(!prev&&old)prev=old[1];
     if(prev)return imgH(prev,u);
+    if(!bg)setTimeout(()=>showAnim(u),8000);
     const E=skyQ();return`<div class="lbimg lbph" data-lbu="${u}" aria-hidden="true"${E?` style="background:linear-gradient(180deg,${E.top},${E.bot})"`:''}></div>`}catch(e){return h}}}
 /* la photo est prête : elle remplace en douceur ce qui attendait à sa place */
-{const os=LBST.set.bind(LBST);LBST.set=function(u,p){const r=os(u,p);if(p)try{const t=U2.get(u);if(t)LASTP[t]=p;
+let lsT=0;
+{const os=LBST.set.bind(LBST);LBST.set=function(u,p){const r=os(u,p);if(p)try{const t=U2.get(u);if(t){LASTP[t]=p;const k=K2.get(u);if(k&&LSK[t]!==k){LSK[t]=k;clearTimeout(lsT);lsT=setTimeout(()=>{try{localStorage.setItem('rde-lastscn',JSON.stringify(LSK))}catch(e){}},1500)}}
   document.querySelectorAll('.lobby>[data-lbu]').forEach(el=>{if(el.getAttribute('data-lbu')!==u)return;
     const im=new Image();im.className='lbimg lbst lbin'+(BAKED.has(p)?' lbk':'');im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;
     const swap=()=>{try{if(el.isConnected)el.replaceWith(im)}catch(e){}};im.src=p;if(im.decode)im.decode().then(swap,swap);else swap()})}catch(e){}return r}}
@@ -143,4 +159,13 @@ try{PATCH.unshift({v:88,d:'2 décembre 2026',t:'Beaucoup plus fluide',items:[
   "🏘️ New option in ⚙️ Settings: <b>Illustrated place backgrounds</b>. Untick it if your phone still struggles: places are shown as a simple list.",
   "🧹 The game cleans up old background pictures kept on your phone: it starts faster."];
  PATCH[0].items.forEach((x,i)=>{I18N_EN[x]=en[i];try{RDEput(x,en[i])}catch(e){}});I18N_EN['Beaucoup plus fluide']='Much smoother'}catch(e){}
+/* v89 : Raptor « Bugggg » — sur son téléphone, les décors restaient vides : la photo attendait qu'il arrête de toucher
+   l'écran, et chaque toucher repoussait l'attente. Maintenant le décor regardé se fait tout de suite, la dernière photo
+   du lieu reste affichée en attendant (même d'une partie à l'autre), et si la photo n'arrive pas, le dessin s'affiche. */
+try{PATCH.unshift({v:89,d:'6 décembre 2026',t:'Les décors des lieux reviennent',items:[
+ "🐞 <b>Correctif</b> : sur certains téléphones, les décors des lieux (Fête foraine, Village de Noël, Quartier des artisans, Grand-Place…) restaient vides avec seulement les boutons. Le décor que tu regardes s'affiche maintenant tout de suite, et la dernière image du lieu reste visible en attendant la nouvelle.",
+ "🛟 Si ton téléphone n'arrive pas à préparer l'image d'un décor, le jeu affiche le dessin comme avant : plus jamais de décor vide."]});
+ const en2=["🐞 <b>Fix</b>: on some phones, place backgrounds (Funfair, Christmas Village, Artisans' Quarter, Grand Square…) stayed empty with only the buttons. The background you look at now shows right away, and the last picture of the place stays visible while the new one is made.",
+  "🛟 If your phone can't prepare a background picture, the game shows the drawing as before: never an empty background again."];
+ PATCH[0].items.forEach((x,i)=>{I18N_EN[x]=en2[i];try{RDEput(x,en2[i])}catch(e){}});I18N_EN['Les décors des lieux reviennent']='Place backgrounds are back'}catch(e){}
 }catch(e){console.warn('v469',e)}})();
